@@ -25,6 +25,8 @@ There is also a small easter egg for the curious. Hint: follow the light.
 - [Plus Jakarta Sans](https://fonts.google.com/specimen/Plus+Jakarta+Sans) from Google Fonts.
 - Scroll-triggered animations, counters and a timeline with `IntersectionObserver`. All motion turns off for visitors who prefer reduced motion.
 - A responsive layout for desktop, tablet and phone.
+- English and French, with a switch in the menu bar. The choice is remembered, and French-speaking browsers get French first.
+- A link preview image (Open Graph) and a tab icon.
 - Hosted on GitHub Pages from the `main` branch.
 
 ## Run it locally
