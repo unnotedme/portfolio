@@ -1,0 +1,42 @@
+# Ted Sá · Portfolio
+
+My personal portfolio: a single-page site that shows my work as a software developer and database administrator.
+
+**Live site:** https://unnotedme.github.io/portfolio/
+
+![The portfolio's opening screen: an illustrated beach with a lighthouse on a green headland, with "Hi, I'm Ted. I build full-stack apps." on the left](docs/screenshot-hero.jpg)
+
+## What's on the page
+
+- **About:** a short introduction and a few numbers about my experience.
+- **Recent projects:** four full-stack apps, each with a screenshot, its stack, and links to the live demo and the code:
+  [CampusCore](https://github.com/unnotedme/campuscore), [DocuCore](https://github.com/unnotedme/docucore), [Pocketwise](https://github.com/unnotedme/pocketwise) and [Communication Copilot](https://github.com/unnotedme/comm-copilot).
+- **Skills:** databases, languages, frameworks, cloud and tooling, data and AI, and IT support.
+- **Experience:** my tech roles at Buchanan Technologies, NSCC, Koii Network, Resulta and Itaú.
+- **Contact:** email, LinkedIn and GitHub.
+
+There is also a small easter egg for the curious. Hint: follow the light.
+
+![The projects section: CampusCore shown with a browser screenshot and a phone screenshot next to its description and tech stack](docs/screenshot-projects.jpg)
+
+## How it's built
+
+- Plain HTML, CSS and JavaScript in one `index.html`, with no build step or framework.
+- [Plus Jakarta Sans](https://fonts.google.com/specimen/Plus+Jakarta+Sans) from Google Fonts.
+- Scroll-triggered animations, counters and a timeline with `IntersectionObserver`. All motion turns off for visitors who prefer reduced motion.
+- A responsive layout for desktop, tablet and phone.
+- Hosted on GitHub Pages from the `main` branch.
+
+## Run it locally
+
+```bash
+git clone https://github.com/unnotedme/portfolio.git
+cd portfolio
+python3 -m http.server 8000
+```
+
+Then open http://localhost:8000.
+
+## Credits
+
+The beach illustration was made for this site. Project screenshots come from each project's repository.
