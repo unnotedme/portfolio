@@ -13,7 +13,7 @@ My personal portfolio: a single-page site that shows my work as a software devel
   [CampusCore](https://github.com/unnotedme/campuscore), [DocuCore](https://github.com/unnotedme/docucore), [Pocketwise](https://github.com/unnotedme/pocketwise) and [Communication Copilot](https://github.com/unnotedme/comm-copilot).
 - **Skills:** databases, languages, frameworks, cloud and tooling, data and AI, and IT support.
 - **Experience:** my tech roles at Buchanan Technologies, NSCC, Koii Network, Resulta and Itaú.
-- **Contact:** email, LinkedIn and GitHub.
+- **Contact:** email, LinkedIn, GitHub and a résumé download (PDF).
 
 There is also a small easter egg for the curious. Hint: follow the light.
 
