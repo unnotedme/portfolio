@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Étude de cas CampusCore · Ted Sá</title>
+<meta name="description" content="Comment Ted Sá a conçu et réalisé CampusCore, un système d’information étudiant avec 114 règles d’affaires traçables, un schéma PostgreSQL fondé sur les contraintes et 172 tests automatisés.">
+<link rel="canonical" href="https://unnotedme.github.io/portfolio/work/campuscore-fr.html">
+<link rel="alternate" hreflang="en" href="https://unnotedme.github.io/portfolio/work/campuscore.html">
+<link rel="alternate" hreflang="fr" href="https://unnotedme.github.io/portfolio/work/campuscore-fr.html">
+<script>try{var l=localStorage.getItem('ts-lang')||(/^fr\b/i.test(navigator.language)?'fr':'en');if(l==='en')location.replace('campuscore.html'+location.hash)}catch(e){}</script>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<meta name="theme-color" content="#dcefff">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://unnotedme.github.io/portfolio/work/campuscore-fr.html">
+<meta property="og:locale" content="fr_CA">
+<meta property="og:title" content="CampusCore : un système d’information étudiant, du début à la fin">
+<meta property="og:description" content="Exigences, conception de la base de données, règles d’affaires, assistant IA et tests. Une étude de cas de Ted Sá.">
+<meta property="og:image" content="https://unnotedme.github.io/portfolio/img/campuscore.webp">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"CreativeWork","name":"CampusCore","about":"Système d’information étudiant","inLanguage":"fr","url":"https://unnotedme.github.io/portfolio/work/campuscore-fr.html","author":{"@type":"Person","name":"Ted Sá","url":"https://unnotedme.github.io/portfolio/"},"programmingLanguage":["Java","TypeScript","SQL"],"codeRepository":"https://github.com/unnotedme/campuscore"}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap"></noscript>
+<style>
+:root{
+  color-scheme:light;
+  --bg:#fffdf8; --ink:#1c2a48; --mute:#56637f; --line:#e8e4da;
+  --ocean:#2f5bd8; --sky:#4ca6f8; --tint:#dcefff; --blob:#9fd2ff; --sand2:#fdf3dc;
+  --terra:#d8744a; --gum:#3f9168; --jac:#8a6cc8; --butter:#f6cf5f;
+  --r:22px; --ease:cubic-bezier(.2,.8,.2,1);
+}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:90px;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 "Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+a{color:inherit}
+img{display:block;max-width:100%;height:auto}
+:focus-visible{outline:3px solid var(--butter);outline-offset:3px;border-radius:6px}
+svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.wrap{width:min(100% - 36px,1120px);margin-inline:auto}
+.narrow{width:min(100% - 36px,760px);margin-inline:auto}
+h1,h2,h3{margin:0;font-weight:800;letter-spacing:-.025em;line-height:1.08}
+h2{font-size:clamp(30px,4.2vw,44px);margin-bottom:18px}
+h3{font-size:21px;margin-bottom:8px}
+p{margin:0 0 16px}
+.kicker{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:15px;color:var(--ocean);margin-bottom:12px}
+.kicker::before{content:"";width:22px;height:4px;border-radius:4px;background:currentColor}
+.lead{font-size:clamp(18px,1.7vw,20px);color:var(--mute)}
+code,pre{font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace}
+:not(pre)>code{overflow-wrap:anywhere;font-size:.86em;background:#eef3fb;color:#24418f;padding:2px 6px;border-radius:6px}
+
+/* reveal */
+.rv{opacity:0;transform:translateY(28px);transition:opacity .7s var(--ease),transform .7s var(--ease);transition-delay:var(--d,0s)}
+.rv.in{opacity:1;transform:none}
+
+/* nav */
+.nav{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:20;width:min(100% - 24px,1120px);display:flex;align-items:center;gap:10px;padding:8px 8px 8px 18px;border-radius:999px;background:rgba(255,255,255,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 6px 24px rgba(28,42,72,.08)}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;text-decoration:none;font-size:18px;white-space:nowrap}
+.logo i{width:28px;height:28px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffe9a0,var(--butter) 60%,var(--terra))}
+.toc{display:flex;gap:2px;margin-left:auto}
+.toc a{white-space:nowrap;padding:8px 12px;border-radius:999px;text-decoration:none;font-weight:600;font-size:14.5px;color:var(--mute);transition:background .2s,color .2s}
+.toc a:hover,.toc a.on{background:#fff;color:var(--ink)}
+.btn{display:inline-flex;align-items:center;gap:9px;padding:12px 20px;min-height:46px;border-radius:999px;font-weight:700;font-size:15.5px;text-decoration:none;background:var(--ink);color:#fff;transition:transform .25s var(--ease),box-shadow .25s;white-space:nowrap}
+.btn:hover{transform:translateY(-3px);box-shadow:0 12px 26px rgba(28,42,72,.2)}
+.btn.lite{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1px rgba(28,42,72,.12)}
+.btn.blue{background:var(--ocean)}
+.btn.sm{padding:8px 16px;min-height:42px;font-size:14.5px}
+.lang{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:42px;padding:0 12px;border-radius:999px;font-weight:700;font-size:14px;text-decoration:none;color:var(--ink);background:rgba(255,255,255,.85);box-shadow:inset 0 0 0 1px rgba(28,42,72,.12)}
+.lang:hover{background:#fff}
+@media(max-width:1060px){.toc{display:none}.nav .lang{margin-left:auto}}
+.progress{position:fixed;top:0;left:0;height:3px;z-index:30;background:linear-gradient(90deg,var(--sky),var(--ocean),var(--jac));transform-origin:0 50%;transform:scaleX(0);width:100%}
+
+/* hero */
+.hero{position:relative;overflow:hidden;background:linear-gradient(180deg,var(--tint),#eef7ff 70%,var(--bg));padding:130px 0 60px}
+.hero::before{content:"";position:absolute;width:620px;height:620px;border-radius:50%;background:var(--blob);opacity:.45;right:-180px;top:-160px}
+.hero .wrap{position:relative}
+.crumb{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:14.5px;color:var(--ocean);text-decoration:none;margin-bottom:18px}
+.crumb:hover{text-decoration:underline}
+.tag{display:inline-block;font-weight:700;font-size:14px;padding:5px 12px;border-radius:999px;background:#fff;color:var(--ocean);margin-bottom:14px}
+.hero h1{font-size:clamp(46px,8vw,96px);letter-spacing:-.04em}
+.hero .lead{max-width:40ch;margin:16px 0 26px}
+.hero .ctas{display:flex;flex-wrap:wrap;gap:12px}
+.meta{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:44px 0 0;padding:0;list-style:none}
+.meta li{background:rgba(255,255,255,.75);border-radius:16px;padding:14px 18px}
+.meta b{display:block;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);margin-bottom:2px}
+.meta span{font-weight:600;font-size:15.5px;line-height:1.45;display:block}
+@media(max-width:820px){.meta{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.showcase{position:relative;margin-top:44px;padding-right:90px}
+.frame{border-radius:16px;background:#fff;box-shadow:0 34px 70px -22px rgba(28,42,72,.38),0 0 0 1px rgba(28,42,72,.06);overflow:hidden}
+.bar{display:flex;align-items:center;gap:7px;padding:10px 14px;background:#f3f1ec}
+.bar i{width:11px;height:11px;border-radius:50%;background:#e0574c}.bar i:nth-child(2){background:#f6c34f}.bar i:nth-child(3){background:#5fae84}
+.bar span{margin-left:10px;flex:1;background:#fff;border-radius:8px;padding:3px 12px;font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.phone{position:absolute;right:0;bottom:-26px;width:min(26%,210px);border-radius:28px;padding:7px;background:#1c2a48;box-shadow:0 30px 60px -18px rgba(28,42,72,.5)}
+.phone img{border-radius:22px}
+@media(max-width:640px){.showcase{padding-right:46px}.phone{width:34%}}
+
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:70px}
+.stat{border-radius:var(--r);padding:22px;color:#fff;position:relative;overflow:hidden}
+.stat::after{content:"";position:absolute;right:-24px;top:-24px;width:84px;height:84px;border-radius:50%;background:rgba(255,255,255,.18)}
+.stat b{display:block;font-size:clamp(40px,4.6vw,54px);line-height:1;font-weight:800;letter-spacing:-.04em;margin-bottom:6px}
+.stat span{font-weight:600;font-size:15px;line-height:1.4;display:block}
+.stat:nth-child(1){background:var(--ocean)}.stat:nth-child(2){background:var(--terra)}.stat:nth-child(3){background:var(--gum)}.stat:nth-child(4){background:var(--jac)}
+@media(max-width:820px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* sections */
+section{padding:clamp(70px,9vw,110px) 0}
+.alt{background:linear-gradient(var(--bg),var(--sand2) 10%,var(--sand2) 90%,var(--bg))}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,5vw,64px);align-items:start}
+@media(max-width:860px){.two{grid-template-columns:1fr}}
+.roles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:8px}
+.role{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.role b{display:block;font-size:16px}
+.role span{font-size:14.5px;color:var(--mute);line-height:1.5;display:block}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;vertical-align:1px}
+
+/* trace diagram */
+.trace{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:26px 0 8px;padding:0;list-style:none;counter-reset:t}
+.trace li{position:relative;background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;counter-increment:t}
+.trace li::before{content:counter(t);display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--tint);color:var(--ocean);font-weight:800;font-size:14px;margin-bottom:8px}
+.trace li:not(:last-child)::after{content:"";position:absolute;right:-12px;top:30px;width:12px;height:2px;background:var(--blob)}
+.trace b{display:block;font-size:15.5px}
+.trace code{display:inline-block;margin-top:6px}
+.trace span{font-size:14px;color:var(--mute);display:block;line-height:1.5}
+@media(max-width:820px){.trace{grid-template-columns:1fr 1fr}.trace li::after{display:none}}
+
+pre{margin:0;background:#16203a;color:#dbe4ff;border-radius:16px;padding:18px 20px;font-size:13.5px;line-height:1.65;overflow-x:auto;box-shadow:0 20px 40px -24px rgba(28,42,72,.5)}
+pre .k{color:#8fb4ff}pre .s{color:#ffd48a}pre .c{color:#7f8db0;font-style:italic}pre .n{color:#9fe0c4}
+.codecap{font-size:14px;color:var(--mute);margin:10px 4px 0}
+
+/* decisions */
+.decisions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:30px}
+.dec{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:22px 22px 20px;display:flex;flex-direction:column}
+.dec .q{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--terra);margin-bottom:6px}
+.dec p{font-size:15.5px;color:#3b4763;margin-bottom:14px}
+.dec pre{margin-top:auto;font-size:12.5px;padding:14px 16px}
+@media(max-width:860px){.decisions{grid-template-columns:1fr}}
+
+/* rules list */
+.checks{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:10px}
+.checks li{display:flex;gap:12px;align-items:flex-start;font-size:16px}
+.checks li code{flex:none;margin-top:2px}
+
+/* gallery */
+.feature{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:clamp(24px,4vw,54px);align-items:center;margin-top:56px}
+.feature.flip{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}
+.feature.flip .txt{order:2}
+.feature .txt p{color:#3b4763}
+@media(max-width:860px){.feature,.feature.flip{grid-template-columns:1fr}.feature.flip .txt{order:0}}
+button.zoom{all:unset;display:block;cursor:zoom-in;border-radius:16px}
+button.zoom:focus-visible{outline:3px solid var(--butter);outline-offset:4px}
+
+/* a11y */
+.phones{display:flex;gap:16px;justify-content:center}
+.phones .phone{position:static;width:min(46%,220px)}
+
+/* tests */
+.suites{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:26px}
+.suite{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:22px}
+.suite b{display:block;font-size:44px;line-height:1;font-weight:800;letter-spacing:-.04em;color:var(--c)}
+.suite h3{margin:10px 0 6px;font-size:18px}
+.suite p{font-size:15px;color:var(--mute);margin:0}
+@media(max-width:760px){.suites{grid-template-columns:1fr}}
+
+/* limits */
+.limits{list-style:none;padding:0;margin:20px 0 0;display:grid;gap:12px}
+.limits li{background:#fff;border:1px solid var(--line);border-left:4px solid var(--butter);border-radius:12px;padding:14px 18px;font-size:16px}
+.limits b{display:block}
+
+/* end */
+.end{background:linear-gradient(160deg,var(--ocean),#4b46c9 60%,var(--jac));color:#fff;text-align:center;padding:clamp(80px,10vw,120px) 0}
+.end h2{color:#fff;max-width:16ch;margin:0 auto 14px}
+.end p{color:#e3e8ff;max-width:50ch;margin:0 auto 28px}
+.end .ctas{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.end .btn{background:#fff;color:var(--ink)}
+.end .btn.ghost{background:rgba(255,255,255,.14);color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.4)}
+footer{padding:26px 0;font-size:14.5px;color:var(--mute)}
+footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+
+/* lightbox */
+dialog.lb{border:0;padding:0;background:transparent;max-width:min(96vw,1300px);width:100%}
+dialog.lb::backdrop{background:rgba(16,22,40,.82)}
+dialog.lb img{border-radius:14px;width:100%;box-shadow:0 30px 80px rgba(0,0,0,.4)}
+dialog.lb p{color:#fff;text-align:center;margin:12px 0 0;font-weight:600}
+dialog.lb button{position:absolute;top:-6px;right:-6px;width:44px;height:44px;border-radius:50%;border:0;background:#fff;color:var(--ink);font-size:24px;line-height:1;cursor:pointer}
+
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .rv{opacity:1;transform:none;transition:none}
+  .btn{transition:none}.btn:hover{transform:none}
+  .progress{display:none}
+}
+@media print{
+  @page{margin:16mm 14mm}
+  body{font-size:11pt;background:#fff}
+  .nav,.progress,.end .ctas,dialog,.hero::before,.lang{display:none!important}
+  .rv{opacity:1!important;transform:none!important}
+  *{box-shadow:none!important}
+  .hero{padding:0 0 8mm;background:none}
+  section{padding:8mm 0}
+  .alt,.end{background:none!important;color:#111;text-align:left}
+  .end h2,.end p{color:#111;margin-left:0}
+  .stat{background:none!important;color:#111;border:1px solid #ddd}
+  .stat::after{display:none}
+  pre{background:#f5f5f5;color:#111;border:1px solid #ddd;white-space:pre-wrap}
+  pre .k,pre .s,pre .c,pre .n{color:#111}
+  .dec,.suite,.feature,.trace li,.limits li,figure{break-inside:avoid}
+  .showcase .phone{display:none}.showcase{padding-right:0}
+  a[href^="http"]::after{content:" (" attr(href) ")";font-size:9pt;font-weight:400}
+  .btn{background:none!important;color:#111!important;padding:0;min-height:0}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5M11 18l-6-6 6-6"/></symbol>
+  <symbol id="i-ext" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
+  <symbol id="i-gh" viewBox="0 0 24 24"><path d="M9 19c-4 1.5-4-2-6-2.5M15 21v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12 12 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></symbol>
+  <symbol id="i-doc" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></symbol>
+</svg>
+<div class="progress" id="progress" aria-hidden="true"></div>
+
+<nav class="nav" aria-label="Étude de cas">
+  <a class="logo" href="../"><i aria-hidden="true"></i>Ted Sá</a>
+  <div class="toc">
+    <a href="#problem">Problème</a><a href="#data">Base de données</a><a href="#rules">Règles</a><a href="#features">Fonctions</a><a href="#quality">Qualité</a><a href="#next">La suite</a>
+  </div>
+  <a class="lang" id="lang" href="campuscore.html" hreflang="en" lang="en" data-set="en" aria-label="EN: view this page in English">EN</a>
+  <a class="btn sm" href="../#work"><svg class="i"><use href="#i-back"/></svg>Tous les projets</a>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <a class="crumb rv" href="../#work"><svg class="i"><use href="#i-back"/></svg>Portfolio · Projets choisis</a>
+    <div class="rv" style="--d:.05s"><span class="tag">Étude de cas · Système d’information étudiant</span></div>
+    <h1 class="rv" style="--d:.1s">CampusCore</h1>
+    <p class="lead rv" style="--d:.15s">Un système d’information étudiant inspiré de PeopleSoft Campus Solutions, de l’inscription jusqu’au relevé de notes. Il repose sur une base de données qui refuse les données invalides et sur des règles d’affaires qu’on peut suivre de la spécification jusqu’aux tests.</p>
+    <div class="ctas rv" style="--d:.2s">
+      <a class="btn blue" href="https://unnotedme.github.io/campuscore/" target="_blank" rel="noopener"><svg class="i"><use href="#i-ext"/></svg>Page du projet</a>
+      <a class="btn lite" href="https://github.com/unnotedme/campuscore" target="_blank" rel="noopener"><svg class="i"><use href="#i-gh"/></svg>Code sur GitHub</a>
+    </div>
+    <ul class="meta rv" style="--d:.25s">
+      <li><b>Rôle</b><span>Exigences, modèle de données, API, interface et tests</span></li>
+      <li><b>Année</b><span>2026</span></li>
+      <li><b>Technologies</b><span>Java 21, Spring Boot, PostgreSQL, React + TypeScript</span></li>
+      <li><b>Utilisateurs</b><span>Étudiants, professeurs, conseillers et registraire</span></li>
+    </ul>
+    <div class="showcase rv" style="--d:.3s">
+      <div class="frame"><div class="bar"><i></i><i></i><i></i><span>unnotedme.github.io/campuscore</span></div>
+        <img src="../img/campuscore.webp" width="1100" height="688" alt="Le tableau de bord étudiant de CampusCore : statut, moyenne, crédits obtenus, échéances des 14 prochains jours, cours actuels et activité récente" fetchpriority="high"></div>
+      <div class="phone"><img src="../img/cc/phone-menu.webp" width="420" height="856" alt="CampusCore sur un téléphone, avec le menu de navigation ouvert" loading="lazy"></div>
+    </div>
+    <div class="stats">
+      <div class="stat rv"><b data-n="114">114</b><span>règles d’affaires numérotées, suivies jusqu’au code et aux tests</span></div>
+      <div class="stat rv" style="--d:.08s"><b data-n="43">43</b><span>tables, dont l’intégrité est garantie par la base de données</span></div>
+      <div class="stat rv" style="--d:.16s"><b data-n="172">172</b><span>tests automatisés, répartis en trois suites</span></div>
+      <div class="stat rv" style="--d:.24s"><b data-n="0">0</b><span>violation d’accessibilité, sur tous les écrans et pour tous les rôles</span></div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section id="problem">
+    <div class="wrap two">
+      <div class="rv">
+        <div class="kicker">Le problème</div>
+        <h2>Les universités fonctionnent selon des règles, et la plupart sont invisibles.</h2>
+        <p class="lead">Cet étudiant peut-il s’inscrire? Reste-t-il une place? A-t-il réussi le préalable avec une note suffisante? Est-il en probation, ou doit-il des droits de scolarité?</p>
+        <p>Des systèmes comme PeopleSoft Campus Solutions répondent à ces questions des milliers de fois par jour. Je voulais en reconstruire le cœur : pas une démo avec quelques formulaires, mais un système où les règles sont écrites, appliquées et vérifiées par des tests. Les données devaient rester exactes même quand deux étudiants cliquent sur « S’inscrire » pour la dernière place au même moment.</p>
+      </div>
+      <div class="rv" style="--d:.1s">
+        <h3>Quatre types d’utilisateurs, une seule source de vérité</h3>
+        <div class="roles">
+          <div class="role"><b><span class="dot" style="background:var(--ocean)"></span>Étudiants</b><span>S’inscrivent, suivent leur progression, remettent leurs travaux, planifient leurs sessions, consultent l’assistant IA</span></div>
+          <div class="role"><b><span class="dot" style="background:var(--terra)"></span>Professeurs</b><span>Carnets de notes pondérés, présences, annonces, demandes de dérogation</span></div>
+          <div class="role"><b><span class="dot" style="background:var(--gum)"></span>Conseillers</b><span>Dossiers suivis, notes, approbation des plans d’études, blocages</span></div>
+          <div class="role"><b><span class="dot" style="background:var(--jac)"></span>Registraire</b><span>Catalogue, sessions, finances, changements de notes, passage à la session suivante, journal d’audit, rapports</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="alt" id="approach">
+    <div class="wrap">
+      <div class="narrow rv" style="margin-left:0">
+        <div class="kicker">Démarche</div>
+        <h2>Écrire les règles d’abord, puis rendre chacune traçable.</h2>
+        <p class="lead">Le projet part d’un document d’exigences qui donne un identifiant à chaque règle, comme <code>ENR-06</code> pour les préalables ou <code>ENR-07</code> pour les conflits d’horaire. Le même identifiant suit la règle jusqu’au bout.</p>
+      </div>
+      <ol class="trace rv">
+        <li><b>Exigence</b><span>Écrite dans la spécification</span><code>ENR-07</code></li>
+        <li><b>Code</b><span>Commentaire sur la vérification qui l’applique</span><code>// ENR-07</code></li>
+        <li><b>Erreur d’API</b><span>Renvoyée à l’utilisateur en cas d’échec</span><code>"rule": "ENR-07"</code></li>
+        <li><b>Test</b><span>Nommé d’après la règle qu’il vérifie</span><code>enr07_timeConflict</code></li>
+      </ol>
+      <div class="two" style="margin-top:34px;align-items:center">
+        <div class="rv">
+          <h3>Toutes les règles enfreintes, d’un coup</h3>
+          <p>Quand une inscription échoue, l’API ne s’arrête pas au premier problème. Elle vérifie tout et renvoie chaque règle enfreinte, avec un message clair. L’interface affiche la liste, pour que l’étudiant puisse tout corriger d’un coup au lieu de deviner.</p>
+          <p>La même vérification sert d’aperçu (« Vérifier mon panier ») et s’exécute de nouveau au moment de l’inscription.</p>
+        </div>
+        <figure class="rv" style="margin:0;--d:.1s">
+<pre><span class="c">// HTTP 422</span>
+{ <span class="k">"code"</span>: <span class="s">"ENROLLMENT_REJECTED"</span>,
+  <span class="k">"message"</span>: <span class="s">"Cannot enroll in MATH101-01"</span>,
+  <span class="k">"violations"</span>: [
+    { <span class="k">"rule"</span>: <span class="s">"ENR-05"</span>,
+      <span class="k">"message"</span>: <span class="s">"MATH101 has already been completed"</span> },
+    { <span class="k">"rule"</span>: <span class="s">"ENR-07"</span>,
+      <span class="k">"message"</span>: <span class="s">"Time conflict with STAT200-01 (F 09:00–12:00)"</span> }
+  ] }</pre>
+          <figcaption class="codecap">Une vraie réponse de l’API (en anglais) : deux règles enfreintes, toutes deux signalées.</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section id="data">
+    <div class="wrap">
+      <div class="narrow rv" style="margin-left:0">
+        <div class="kicker">Conception de la base de données</div>
+        <h2>Un schéma qui refuse les données invalides.</h2>
+        <p class="lead">Le code applicatif a des bogues, et les données survivent au code. Les règles les plus importantes vivent donc dans PostgreSQL même, sous forme de contraintes, d’index, de vues et de déclencheurs. Même une version boguée ou une correction SQL manuelle ne peut pas les contourner.</p>
+      </div>
+      <div class="decisions">
+        <article class="dec rv">
+          <div class="q">Une seule place active par groupe</div>
+          <h3>Index unique partiel</h3>
+          <p>Un étudiant ne peut pas occuper deux places dans le même groupe. Les lignes abandonnées ou terminées font partie de l’historique et peuvent se répéter, ce qui permet de reprendre un cours échoué.</p>
+<pre><span class="k">CREATE UNIQUE INDEX</span> ux_enrollment_active
+  <span class="k">ON</span> enrollment (student_id, section_id)
+  <span class="k">WHERE</span> status <span class="k">IN</span> (<span class="s">'ENROLLED'</span>, <span class="s">'WAITLISTED'</span>);</pre>
+        </article>
+        <article class="dec rv" style="--d:.08s">
+          <div class="q">Aucune surréservation</div>
+          <h3>Verrou sur la ligne du groupe</h3>
+          <p>Quand deux étudiants se disputent la dernière place, la ligne du groupe est verrouillée avec <code>SELECT … FOR UPDATE</code>. Les décisions pour un même groupe se prennent une à la fois, donc un seul étudiant obtient la place.</p>
+<pre><span class="c">-- ce qu’exécute lockById() du dépôt</span>
+<span class="k">SELECT</span> * <span class="k">FROM</span> class_section
+ <span class="k">WHERE</span> id = <span class="n">:id</span>
+   <span class="k">FOR UPDATE</span>;</pre>
+        </article>
+        <article class="dec rv">
+          <div class="q">Invariants</div>
+          <h3>Contraintes CHECK</h3>
+          <p>Seules les lignes en liste d’attente ont un rang d’attente, et un cours terminé a toujours une note. Ces affirmations sont vraies parce que la base de données refuse d’enregistrer autre chose.</p>
+<pre><span class="k">CHECK</span> ((status = <span class="s">'WAITLISTED'</span>)
+     = (waitlist_position <span class="k">IS NOT NULL</span>)),
+<span class="k">CHECK</span> (status &lt;&gt; <span class="s">'COMPLETED'</span>
+     <span class="k">OR</span> grade <span class="k">IS NOT NULL</span>)</pre>
+        </article>
+        <article class="dec rv" style="--d:.08s">
+          <div class="q">Qui a changé quoi</div>
+          <h3>Journal d’audit écrit par des déclencheurs</h3>
+          <p>Un déclencheur PL/pgSQL enregistre les insertions, les suppressions et les colonnes modifiées en JSON, sans les hachages de mots de passe ni le contenu des fichiers. L’application marque chaque connexion avec l’utilisateur connecté, pour que le journal sache qui a fait chaque changement.</p>
+<pre><span class="k">CREATE TRIGGER</span> audit_enrollment
+  <span class="k">AFTER INSERT OR UPDATE OR DELETE</span>
+  <span class="k">ON</span> enrollment <span class="k">FOR EACH ROW</span>
+  <span class="k">EXECUTE FUNCTION</span> audit_row();</pre>
+        </article>
+        <article class="dec rv">
+          <div class="q">Une seule définition de la moyenne</div>
+          <h3>Vues de rapport</h3>
+          <p>La moyenne, le nombre de places, les soldes et les taux de présence sont définis une seule fois, sous forme de vues. Les rapports, l’audit de diplôme et l’assistant IA lisent les mêmes chiffres, ils ne peuvent donc jamais se contredire.</p>
+<pre><span class="k">CREATE VIEW</span> v_student_gpa <span class="k">AS</span>
+<span class="k">SELECT</span> s.id <span class="k">AS</span> student_id,
+  <span class="k">SUM</span>(c.units * g.points)
+    <span class="k">FILTER</span> (<span class="k">WHERE</span> g.counts_in_gpa)
+  / <span class="k">SUM</span>(c.units)
+    <span class="k">FILTER</span> (<span class="k">WHERE</span> g.counts_in_gpa) <span class="k">AS</span> gpa
+…</pre>
+        </article>
+        <article class="dec rv" style="--d:.08s">
+          <div class="q">Confidentialité dès la conception</div>
+          <h3>Évaluations anonymes</h3>
+          <p>Les évaluations de cours utilisent deux tables : l’une enregistre <em>qui</em> a répondu, pour empêcher les doubles votes, et l’autre <em>ce qui</em> a été dit, sans colonne étudiant. On ne peut pas remonter aux auteurs, même avec un accès à la base de données.</p>
+<pre>evaluation_submission (section_id, student_id)
+evaluation_response   (section_id, question, answer)
+<span class="c">-- pas de student_id : aucune jointure possible</span></pre>
+        </article>
+      </div>
+      <p class="rv" style="margin-top:26px;color:var(--mute)">Aussi dans le schéma : des adresses courriel uniques sans égard à la casse, une échelle de notes stockée comme donnée pour qu’un établissement la modifie sans code, des rappels idempotents grâce à <code>ON CONFLICT DO NOTHING</code>, un grand livre des droits de scolarité à montants signés, et des jetons de réinitialisation de mot de passe stockés uniquement en hachage SHA-256. Le schéma est versionné avec Flyway en quatre migrations.</p>
+    </div>
+  </section>
+
+  <section class="alt" id="rules">
+    <div class="wrap two" style="align-items:center">
+      <div class="rv">
+        <div class="kicker">Règles d’affaires</div>
+        <h2>L’inscription : huit vérifications, une seule réponse.</h2>
+        <p class="lead">C’est à l’inscription que la plupart des règles se rencontrent. Avant d’accorder une place, le validateur vérifie que :</p>
+        <ul class="checks">
+          <li><code>ENR-01</code>l’étudiant est actif ou en probation;</li>
+          <li><code>ENR-02/03</code>le groupe est ouvert, tout comme la période d’inscription;</li>
+          <li><code>ENR-04/05</code>il n’a pas déjà une place dans ce cours, ni réussi ce cours auparavant;</li>
+          <li><code>ENR-06</code>les préalables sont réussis avec la note minimale;</li>
+          <li><code>ENR-07</code>l’horaire n’entre pas en conflit avec ses autres cours;</li>
+          <li><code>ENR-08</code>le maximum de crédits n’est pas dépassé, avec un plafond réduit en probation.</li>
+        </ul>
+        <p style="margin-top:18px">Si le groupe est complet, l’étudiant rejoint une liste d’attente selon l’ordre d’arrivée. Quand une place se libère, le suivant est inscrit automatiquement, mais seulement après une nouvelle vérification de son statut, de son horaire et de son maximum de crédits. Celui qui ne répond plus aux critères est passé.</p>
+      </div>
+      <figure class="rv" style="margin:0;--d:.1s">
+        <button class="zoom" type="button" data-cap="Inscription : groupes avec places et listes d’attente, et boutons Vérifier et S’inscrire"><span class="frame" style="display:block"><span class="bar"><i></i><i></i><i></i><span>Inscription</span></span><img src="../img/cc/enrollment.webp" width="1200" height="750" alt="Page d’inscription listant les groupes avec les places, les listes d’attente et les boutons Vérifier et S’inscrire" loading="lazy"></span></button>
+      </figure>
+    </div>
+  </section>
+
+  <section id="features">
+    <div class="wrap">
+      <div class="narrow rv" style="margin-left:0">
+        <div class="kicker">Fonctionnalités</div>
+        <h2>Au-delà de l’inscription.</h2>
+        <p class="lead">Tout repose sur les mêmes données et les mêmes règles, donc chaque écran raconte la même histoire.</p>
+      </div>
+
+      <div class="feature rv">
+        <div class="txt">
+          <h3>Audit de diplôme et plans d’études</h3>
+          <p>Les étudiants voient où ils en sont vers l’obtention du diplôme, groupe d’exigences par groupe d’exigences, et planifient leurs prochaines sessions. Les conseillers révisent et approuvent le plan. La logique d’audit est du code pur, sans base de données, donc rapide à tester.</p>
+        </div>
+        <button class="zoom" type="button" data-cap="Progression vers le diplôme : barre de crédits et groupes d’exigences"><span class="frame" style="display:block"><span class="bar"><i></i><i></i><i></i><span>Progression</span></span><img src="../img/cc/degree.webp" width="1200" height="750" alt="Progression vers le diplôme avec une barre de crédits et des groupes d’exigences marqués terminés, en cours ou non satisfaits" loading="lazy"></span></button>
+      </div>
+
+      <div class="feature flip rv">
+        <div class="txt">
+          <h3>Générateur d’horaires</h3>
+          <p>Choisissez vos cours, et une recherche par retour arrière trouve toutes les combinaisons de groupes sans conflit, en évitant les cours que vous avez déjà. Elle les classe par nombre de jours sur le campus, puis par trous dans l’horaire, puis par heure de début la plus tardive.</p>
+        </div>
+        <button class="zoom" type="button" data-cap="Générateur d’horaires : le meilleur horaire sans conflit sur une grille hebdomadaire"><span class="frame" style="display:block"><span class="bar"><i></i><i></i><i></i><span>Générateur d’horaires</span></span><img src="../img/cc/schedule-builder.webp" width="1200" height="750" alt="Générateur d’horaires montrant le meilleur horaire sans conflit sur une grille hebdomadaire" loading="lazy"></span></button>
+      </div>
+
+      <div class="feature rv">
+        <div class="txt">
+          <h3>Un assistant IA qui ne peut pas enfreindre les règles</h3>
+          <p>L’assistant, bâti sur l’API Claude, reçoit un aperçu des données de l’utilisateur connecté, et seulement des siennes. Il peut chercher dans le catalogue, bâtir des horaires et lire l’audit de diplôme, et ses réponses s’affichent au fur et à mesure.</p>
+          <p>Il ne modifie jamais rien lui-même. Il propose des boutons en un clic comme « S’inscrire à CS301-01 », et le bouton appelle l’API habituelle, donc toutes les règles d’inscription s’appliquent. Sans clé d’API, il produit un résumé fondé sur des règles au lieu d’échouer.</p>
+        </div>
+        <button class="zoom" type="button" data-cap="L’assistant IA répond à une question sur le diplôme, avec un bouton pour ajouter CS201 au plan"><span class="frame" style="display:block"><span class="bar"><i></i><i></i><i></i><span>Assistant IA</span></span><img src="../img/cc/assistant.webp" width="1200" height="750" alt="L’assistant IA indique où en est l’étudiant vers son diplôme, avec un bouton pour ajouter CS201 à son plan" loading="lazy"></span></button>
+      </div>
+
+      <div class="feature flip rv">
+        <div class="txt">
+          <h3>Carnets de notes et rapports du registraire</h3>
+          <p>Les professeurs définissent des catégories pondérées et voient les résultats globaux et les lettres suggérées. Le registraire dispose de rapports avec graphiques et export CSV, construits sur des vues SQL avec fonctions de fenêtrage et agrégats <code>FILTER</code>.</p>
+        </div>
+        <button class="zoom" type="button" data-cap="Rapports du registraire avec un graphique du taux de remplissage des groupes"><span class="frame" style="display:block"><span class="bar"><i></i><i></i><i></i><span>Rapports</span></span><img src="../img/cc/reports.webp" width="1200" height="750" alt="Rapports du registraire avec un graphique à barres du taux de remplissage des groupes" loading="lazy"></span></button>
+      </div>
+    </div>
+  </section>
+
+  <section class="alt" id="quality">
+    <div class="wrap">
+      <div class="two" style="align-items:center">
+        <div class="rv">
+          <div class="kicker">Accessibilité et mobile</div>
+          <h2>Utilisable par tous, sur tous les écrans.</h2>
+          <p class="lead">CampusCore vise le niveau WCAG 2.2 AA : lien d’évitement, repères de navigation, contrôles étiquetés, zones dynamiques pour les erreurs, focus visible, contraste de 4,5:1, cibles tactiles de 44 pixels, et prise en charge des animations réduites et des couleurs forcées.</p>
+          <p>Sur téléphone, les tableaux deviennent des cartes étiquetées et le menu devient un tiroir : le focus y entre, la page derrière devient inerte, et Échap le ferme. Chaque écran a été vérifié avec axe-core, pour chaque rôle, en format téléphone et ordinateur, sans aucune violation.</p>
+        </div>
+        <div class="phones rv" style="--d:.1s">
+          <div class="phone"><img src="../img/cc/phone-degree.webp" width="420" height="856" alt="La page de progression vers le diplôme sur téléphone, en une colonne" loading="lazy"></div>
+          <div class="phone" style="margin-top:40px"><img src="../img/cc/phone-menu.webp" width="420" height="856" alt="Affichage téléphone avec le menu de navigation ouvert sur le tableau de bord" loading="lazy"></div>
+        </div>
+      </div>
+
+      <div class="rv" style="margin-top:70px">
+        <div class="kicker">Tests</div>
+        <h2>172 tests, exécutés à chaque envoi.</h2>
+        <p class="lead" style="max-width:60ch">GitHub Actions exécute trois suites, qui attrapent chacune un type d’erreur différent.</p>
+      </div>
+      <div class="suites">
+        <div class="suite rv" style="--c:var(--ocean)"><b>77</b><h3>Tests unitaires</h3><p>Le moteur de règles, l’audit de diplôme, les calculs du carnet de notes, le générateur d’horaires et l’export iCal. JUnit 5, Mockito et AssertJ.</p></div>
+        <div class="suite rv" style="--c:var(--terra);--d:.08s"><b>43</b><h3>Tests d’intégration</h3><p>L’API sur une vraie base PostgreSQL, pour tester aussi les contraintes, les vues et les déclencheurs.</p></div>
+        <div class="suite rv" style="--c:var(--gum);--d:.16s"><b>52</b><h3>Tests de bout en bout</h3><p>Playwright pilote la vraie interface pour chaque rôle et lance axe sur chaque écran, pour garder l’accessibilité à zéro violation.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="next">
+    <div class="narrow">
+      <div class="rv">
+        <div class="kicker">Limites connues et suite</div>
+        <h2>Franc sur les limites.</h2>
+        <p class="lead">Un projet est plus utile quand ses limites sont écrites. Voici celles que j’aborderais ensuite.</p>
+      </div>
+      <ul class="limits rv">
+        <li><b>Faire tourner le déploiement pour de vrai</b>Les images Docker, le stockage S3, l’authentification unique et la configuration Testcontainers sont écrits mais n’ont pas été exécutés, faute de Docker et de comptes infonuagiques dans l’environnement de développement.</li>
+        <li><b>Authentification unique plus large</b>La connexion avec un compte de campus ne prend en charge qu’OpenID Connect. Beaucoup d’universités utilisent encore SAML.</li>
+        <li><b>Notifications quand l’onglet est fermé</b>Les mises à jour en temps réel passent par un WebSocket dans l’application. Des notifications push du navigateur rejoindraient les étudiants qui ne sont pas sur la page.</li>
+        <li><b>Espagnol complet</b>La navigation, la connexion et les contrôles courants sont traduits, mais le contenu des pages est encore en anglais.</li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<section class="end">
+  <div class="wrap">
+    <h2 class="rv">Voyez par vous-même.</h2>
+    <p class="rv">La page du projet présente la visite complète, et le dépôt contient les exigences, le modèle de données et des comptes de démonstration pour chaque rôle (en anglais).</p>
+    <div class="ctas rv">
+      <a class="btn" href="https://unnotedme.github.io/campuscore/" target="_blank" rel="noopener"><svg class="i"><use href="#i-ext"/></svg>Page du projet</a>
+      <a class="btn ghost" href="https://github.com/unnotedme/campuscore/blob/main/docs/DATA_MODEL.md" target="_blank" rel="noopener"><svg class="i"><use href="#i-doc"/></svg>Modèle de données</a>
+      <a class="btn ghost" href="https://github.com/unnotedme/campuscore" target="_blank" rel="noopener"><svg class="i"><use href="#i-gh"/></svg>Code</a>
+      <a class="btn ghost" href="../#work"><svg class="i"><use href="#i-back"/></svg>Retour au portfolio</a>
+    </div>
+  </div>
+</section>
+<footer><div class="wrap"><span>© 2026 Ted Sá</span><a href="../">unnotedme.github.io/portfolio</a></div></footer>
+
+<dialog class="lb" id="lb" aria-label="Capture d’écran">
+  <form method="dialog"><button type="submit" aria-label="Fermer">×</button></form>
+  <img id="lbImg" alt="">
+  <p id="lbCap"></p>
+</dialog>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* reveal */
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), {threshold:.1});
+document.querySelectorAll('.rv').forEach(el => el.closest('.hero') && !el.closest('.stats') ? setTimeout(() => el.classList.add('in'), 60) : io.observe(el));
+
+/* count up */
+const cio = new IntersectionObserver(es => es.forEach(e => {
+  if (!e.isIntersecting) return; cio.unobserve(e.target);
+  const el = e.target, n = +el.dataset.n; if (still || !n) return;
+  const t0 = performance.now();
+  const step = t => { const k = Math.min((t - t0) / 1100, 1); el.textContent = Math.round(n * (1 - (1 - k) ** 3)); if (k < 1) requestAnimationFrame(step); };
+  el.textContent = 0; requestAnimationFrame(step);
+}), {threshold:.6});
+document.querySelectorAll('[data-n]').forEach(el => cio.observe(el));
+
+/* reading progress + current section */
+const bar = $('#progress'), links = [...document.querySelectorAll('.toc a')];
+const secs = links.map(a => document.querySelector(a.getAttribute('href')));
+let tick = false;
+const onScroll = () => {
+  tick = false;
+  const h = document.documentElement.scrollHeight - innerHeight;
+  bar.style.transform = `scaleX(${h > 0 ? scrollY / h : 0})`;
+  let cur = -1; secs.forEach((s, i) => { if (s && s.getBoundingClientRect().top < innerHeight * .35) cur = i; });
+  links.forEach((a, i) => a.classList.toggle('on', i === cur));
+};
+addEventListener('scroll', () => { if (!tick) { tick = true; requestAnimationFrame(onScroll); } }, {passive:true});
+onScroll();
+
+/* language switch: remember the choice for the whole site */
+$('#lang').addEventListener('click', e => { try { localStorage.setItem('ts-lang', e.currentTarget.dataset.set); } catch (err) {} e.currentTarget.href += location.hash; });
+
+/* screenshot lightbox */
+const lb = $('#lb'), lbImg = $('#lbImg'), lbCap = $('#lbCap');
+document.querySelectorAll('button.zoom').forEach(b => b.addEventListener('click', () => {
+  const img = b.querySelector('img');
+  lbImg.src = img.src; lbImg.alt = img.alt; lbCap.textContent = b.dataset.cap || '';
+  lb.showModal();
+}));
+lb.addEventListener('click', e => { if (e.target === lb) lb.close(); });
+}
+</script>
+</body>
+</html>
