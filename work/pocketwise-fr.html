@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Étude de cas Pocketwise · Ted Sá</title>
+<meta name="description" content="Comment Ted Sá a conçu et réalisé Pocketwise, une appli de budget apaisante pour les particuliers et les ménages canadiens, avec une API Spring Boot, une appli web Next.js et une appli mobile Expo.">
+<link rel="canonical" href="https://unnotedme.github.io/portfolio/work/pocketwise-fr.html">
+<link rel="alternate" hreflang="en" href="https://unnotedme.github.io/portfolio/work/pocketwise.html">
+<link rel="alternate" hreflang="fr" href="https://unnotedme.github.io/portfolio/work/pocketwise-fr.html">
+<script>try{if(localStorage.getItem('ts-lang')==='en')location.replace('pocketwise.html'+location.hash)}catch(e){}</script>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<meta name="theme-color" content="#dff2e6">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://unnotedme.github.io/portfolio/work/pocketwise-fr.html">
+<meta property="og:locale" content="fr_CA">
+<meta property="og:title" content="Pocketwise : combien puis-je dépenser sans risque?">
+<meta property="og:description" content="Une appli de budget fondée sur des chiffres honnêtes et des ménages privés par défaut. Une étude de cas de Ted Sá.">
+<meta property="og:image" content="https://unnotedme.github.io/portfolio/img/pocketwise.webp">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "CreativeWork", "name": "Pocketwise", "about": "Appli de budget personnel et familial", "inLanguage": "fr", "url": "https://unnotedme.github.io/portfolio/work/pocketwise-fr.html", "author": {"@type": "Person", "name": "Ted Sá", "url": "https://unnotedme.github.io/portfolio/"}, "programmingLanguage": ["Java", "TypeScript", "SQL"], "codeRepository": "https://github.com/unnotedme/pocketwise"}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap"></noscript>
+<style>
+:root{
+  color-scheme:light;
+  --bg:#fffdf8; --ink:#1c2a48; --mute:#56637f; --line:#e8e4da;
+  --ocean:#2f7d55; --sky:#5fb383; --tint:#dff2e6; --blob:#a6dcb9; --blue:#2f5bd8; --sand2:#fdf3dc;
+  --terra:#d8744a; --gum:#3f9168; --jac:#8a6cc8; --butter:#f6cf5f;
+  --r:22px; --ease:cubic-bezier(.2,.8,.2,1);
+}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:90px;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 "Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+a{color:inherit}
+img{display:block;max-width:100%;height:auto}
+:focus-visible{outline:3px solid var(--butter);outline-offset:3px;border-radius:6px}
+svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.wrap{width:min(100% - 36px,1120px);margin-inline:auto}
+.narrow{width:min(100% - 36px,760px);margin-inline:auto}
+h1,h2,h3{margin:0;font-weight:800;letter-spacing:-.025em;line-height:1.08}
+h2{font-size:clamp(30px,4.2vw,44px);margin-bottom:18px}
+h3{font-size:21px;margin-bottom:8px}
+p{margin:0 0 16px}
+.kicker{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:15px;color:var(--ocean);margin-bottom:12px}
+.kicker::before{content:"";width:22px;height:4px;border-radius:4px;background:currentColor}
+.lead{font-size:clamp(18px,1.7vw,20px);color:var(--mute)}
+code,pre{font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace}
+:not(pre)>code{overflow-wrap:anywhere;font-size:.86em;background:#e7f4eb;color:#1f5c3d;padding:2px 6px;border-radius:6px}
+
+/* reveal */
+.rv{opacity:0;transform:translateY(28px);transition:opacity .7s var(--ease),transform .7s var(--ease);transition-delay:var(--d,0s)}
+.rv.in{opacity:1;transform:none}
+
+/* nav */
+.nav{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:20;width:min(100% - 24px,1120px);display:flex;align-items:center;gap:10px;padding:8px 8px 8px 18px;border-radius:999px;background:rgba(255,255,255,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 6px 24px rgba(28,42,72,.08)}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;text-decoration:none;font-size:18px;white-space:nowrap}
+.logo i{width:28px;height:28px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffe9a0,var(--butter) 60%,var(--terra))}
+.toc{display:flex;gap:2px;margin-left:auto}
+.toc a{white-space:nowrap;padding:8px 12px;border-radius:999px;text-decoration:none;font-weight:600;font-size:14.5px;color:var(--mute);transition:background .2s,color .2s}
+.toc a:hover,.toc a.on{background:#fff;color:var(--ink)}
+.btn{display:inline-flex;align-items:center;gap:9px;padding:12px 20px;min-height:46px;border-radius:999px;font-weight:700;font-size:15.5px;text-decoration:none;background:var(--ink);color:#fff;transition:transform .25s var(--ease),box-shadow .25s;white-space:nowrap}
+.btn:hover{transform:translateY(-3px);box-shadow:0 12px 26px rgba(28,42,72,.2)}
+.btn.lite{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1px rgba(28,42,72,.12)}
+.btn.blue{background:var(--ocean)}
+.btn.sm{padding:8px 16px;min-height:42px;font-size:14.5px}
+.lang{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:42px;padding:0 12px;border-radius:999px;font-weight:700;font-size:14px;text-decoration:none;color:var(--ink);background:rgba(255,255,255,.85);box-shadow:inset 0 0 0 1px rgba(28,42,72,.12)}
+.lang:hover{background:#fff}
+@media(max-width:1060px){.toc{display:none}.nav .lang{margin-left:auto}}
+.progress{position:fixed;top:0;left:0;height:3px;z-index:30;background:linear-gradient(90deg,var(--sky),var(--ocean),var(--jac));transform-origin:0 50%;transform:scaleX(0);width:100%}
+
+/* hero */
+.hero{position:relative;overflow:hidden;background:linear-gradient(180deg,var(--tint),#f1f9f3 70%,var(--bg));padding:130px 0 60px}
+.hero::before{content:"";position:absolute;width:620px;height:620px;border-radius:50%;background:var(--blob);opacity:.45;right:-180px;top:-160px}
+.hero .wrap{position:relative}
+.crumb{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:14.5px;color:var(--ocean);text-decoration:none;margin-bottom:18px}
+.crumb:hover{text-decoration:underline}
+.tag{display:inline-block;font-weight:700;font-size:14px;padding:5px 12px;border-radius:999px;background:#fff;color:var(--ocean);margin-bottom:14px}
+.hero h1{font-size:clamp(46px,8vw,96px);letter-spacing:-.04em}
+.hero .lead{max-width:40ch;margin:16px 0 26px}
+.hero .ctas{display:flex;flex-wrap:wrap;gap:12px}
+.meta{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:44px 0 0;padding:0;list-style:none}
+.meta li{background:rgba(255,255,255,.75);border-radius:16px;padding:14px 18px}
+.meta b{display:block;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);margin-bottom:2px}
+.meta span{font-weight:600;font-size:15.5px;line-height:1.45;display:block}
+@media(max-width:820px){.meta{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.showcase{position:relative;margin-top:44px;padding-right:90px}
+.frame{border-radius:16px;background:#fff;box-shadow:0 34px 70px -22px rgba(28,42,72,.38),0 0 0 1px rgba(28,42,72,.06);overflow:hidden}
+.bar{display:flex;align-items:center;gap:7px;padding:10px 14px;background:#f3f1ec}
+.bar i{width:11px;height:11px;border-radius:50%;background:#e0574c}.bar i:nth-child(2){background:#f6c34f}.bar i:nth-child(3){background:#5fae84}
+.bar span{margin-left:10px;flex:1;background:#fff;border-radius:8px;padding:3px 12px;font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.phone{position:absolute;right:0;bottom:-26px;width:min(26%,210px);border-radius:28px;padding:7px;background:#1c2a48;box-shadow:0 30px 60px -18px rgba(28,42,72,.5)}
+.phone img{border-radius:22px}
+@media(max-width:640px){.showcase{padding-right:46px}.phone{width:34%}}
+
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:70px}
+.stat{border-radius:var(--r);padding:22px;color:#fff;position:relative;overflow:hidden}
+.stat::after{content:"";position:absolute;right:-24px;top:-24px;width:84px;height:84px;border-radius:50%;background:rgba(255,255,255,.18)}
+.stat b{display:block;font-size:clamp(40px,4.6vw,54px);line-height:1;font-weight:800;letter-spacing:-.04em;margin-bottom:6px}
+.stat span{font-weight:600;font-size:15px;line-height:1.4;display:block}
+.stat:nth-child(1){background:var(--ocean)}.stat:nth-child(2){background:var(--terra)}.stat:nth-child(3){background:var(--gum)}.stat:nth-child(4){background:var(--jac)}
+@media(max-width:820px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* sections */
+section{padding:clamp(70px,9vw,110px) 0}
+.alt{background:linear-gradient(var(--bg),var(--sand2) 10%,var(--sand2) 90%,var(--bg))}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,5vw,64px);align-items:start}
+@media(max-width:860px){.two{grid-template-columns:1fr}}
+.roles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:8px}
+.role{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.role b{display:block;font-size:16px}
+.role span{font-size:14.5px;color:var(--mute);line-height:1.5;display:block}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;vertical-align:1px}
+
+/* trace diagram */
+.trace{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:26px 0 8px;padding:0;list-style:none;counter-reset:t}
+.trace li{position:relative;background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;counter-increment:t}
+.trace li::before{content:counter(t);display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--tint);color:var(--ocean);font-weight:800;font-size:14px;margin-bottom:8px}
+.trace li:not(:last-child)::after{content:"";position:absolute;right:-12px;top:30px;width:12px;height:2px;background:var(--blob)}
+.trace b{display:block;font-size:15.5px}
+.trace code{display:inline-block;margin-top:6px}
+.trace span{font-size:14px;color:var(--mute);display:block;line-height:1.5}
+@media(max-width:820px){.trace{grid-template-columns:1fr 1fr}.trace li::after{display:none}}
+
+pre{margin:0;background:#16203a;color:#dbe4ff;border-radius:16px;padding:18px 20px;font-size:13.5px;line-height:1.65;overflow-x:auto;box-shadow:0 20px 40px -24px rgba(28,42,72,.5)}
+pre .k{color:#8fb4ff}pre .s{color:#ffd48a}pre .c{color:#7f8db0;font-style:italic}pre .n{color:#9fe0c4}
+.codecap{font-size:14px;color:var(--mute);margin:10px 4px 0}
+
+/* decisions */
+.decisions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:30px}
+.dec{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:22px 22px 20px;display:flex;flex-direction:column}
+.dec .q{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--terra);margin-bottom:6px}
+.dec p{font-size:15.5px;color:#3b4763;margin-bottom:14px}
+.dec pre{margin-top:auto;font-size:12.5px;padding:14px 16px}
+@media(max-width:860px){.decisions{grid-template-columns:1fr}}
+
+/* rules list */
+.checks{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:10px}
+.checks li{display:flex;gap:12px;align-items:flex-start;font-size:16px}
+.checks li code{flex:none;margin-top:2px}
+
+/* gallery */
+.feature{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:clamp(24px,4vw,54px);align-items:center;margin-top:56px}
+.feature.flip{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}
+.feature.flip .txt{order:2}
+.feature .txt p{color:#3b4763}
+@media(max-width:860px){.feature,.feature.flip{grid-template-columns:1fr}.feature.flip .txt{order:0}}
+button.zoom{all:unset;display:block;cursor:zoom-in;border-radius:16px}
+button.zoom:focus-visible{outline:3px solid var(--butter);outline-offset:4px}
+
+/* a11y */
+.phones{display:flex;gap:16px;justify-content:center}
+.phones .phone{position:static;width:min(46%,220px)}
+
+/* tests */
+.suites{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:26px}
+.suite{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:22px}
+.suite b{display:block;font-size:44px;line-height:1;font-weight:800;letter-spacing:-.04em;color:var(--c)}
+.suite h3{margin:10px 0 6px;font-size:18px}
+.suite p{font-size:15px;color:var(--mute);margin:0}
+@media(max-width:760px){.suites{grid-template-columns:1fr}}
+
+/* limits */
+.limits{list-style:none;padding:0;margin:20px 0 0;display:grid;gap:12px}
+.limits li{background:#fff;border:1px solid var(--line);border-left:4px solid var(--butter);border-radius:12px;padding:14px 18px;font-size:16px}
+.limits b{display:block}
+
+/* end */
+.end{background:linear-gradient(160deg,#2f7d55,#3a8f78 50%,#2f5bd8);color:#fff;text-align:center;padding:clamp(80px,10vw,120px) 0}
+.end h2{color:#fff;max-width:16ch;margin:0 auto 14px}
+.end p{color:#e3e8ff;max-width:50ch;margin:0 auto 28px}
+.end .ctas{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.end .btn{background:#fff;color:var(--ink)}
+.end .btn.ghost{background:rgba(255,255,255,.14);color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.4)}
+footer{padding:26px 0;font-size:14.5px;color:var(--mute)}
+footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+
+/* lightbox */
+dialog.lb{border:0;padding:0;background:transparent;max-width:min(96vw,1300px);width:100%}
+dialog.lb::backdrop{background:rgba(16,22,40,.82)}
+dialog.lb img{border-radius:14px;width:100%;box-shadow:0 30px 80px rgba(0,0,0,.4)}
+dialog.lb p{color:#fff;text-align:center;margin:12px 0 0;font-weight:600}
+dialog.lb button{position:absolute;top:-6px;right:-6px;width:44px;height:44px;border-radius:50%;border:0;background:#fff;color:var(--ink);font-size:24px;line-height:1;cursor:pointer}
+
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .rv{opacity:1;transform:none;transition:none}
+  .btn{transition:none}.btn:hover{transform:none}
+  .progress{display:none}
+}
+@media print{
+  @page{margin:16mm 14mm}
+  body{font-size:11pt;background:#fff}
+  .nav,.progress,.end .ctas,dialog,.hero::before,.lang{display:none!important}
+  .rv{opacity:1!important;transform:none!important}
+  *{box-shadow:none!important}
+  .hero{padding:0 0 8mm;background:none}
+  section{padding:8mm 0}
+  .alt,.end{background:none!important;color:#111;text-align:left}
+  .end h2,.end p{color:#111;margin-left:0}
+  .stat{background:none!important;color:#111;border:1px solid #ddd}
+  .stat::after{display:none}
+  pre{background:#f5f5f5;color:#111;border:1px solid #ddd;white-space:pre-wrap}
+  pre .k,pre .s,pre .c,pre .n{color:#111}
+  .dec,.suite,.feature,.trace li,.limits li,figure{break-inside:avoid}
+  .showcase .phone{display:none}.showcase{padding-right:0}
+  a[href^="http"]::after{content:" (" attr(href) ")";font-size:9pt;font-weight:400}
+  .btn{background:none!important;color:#111!important;padding:0;min-height:0}
+}
+/* shared extras */
+.flow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:26px 0 8px;padding:0;list-style:none;counter-reset:t}
+.flow li{position:relative;background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;counter-increment:t}
+.flow li::before{content:counter(t);display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--tint);color:var(--ocean);font-weight:800;font-size:14px;margin-bottom:8px}
+.flow li:not(:last-child)::after{content:"";position:absolute;right:-12px;top:30px;width:12px;height:2px;background:var(--blob)}
+.flow b{display:block;font-size:15.5px;line-height:1.35;margin-bottom:4px}
+.flow span{font-size:14px;color:var(--mute);display:block;line-height:1.5}
+.flow li.alt{background:#fffaf6;border-style:dashed}
+@media(max-width:900px){.flow{grid-template-columns:1fr 1fr}.flow li::after{display:none}}
+@media(max-width:480px){.flow{grid-template-columns:1fr}}
+.example{margin-top:22px;background:#fff;border:1px solid var(--line);border-left:4px solid var(--ocean);border-radius:12px;padding:14px 18px;font-size:16px}
+.states{display:grid;grid-template-columns:auto auto 1fr;gap:10px 14px;align-items:center;margin:20px 0 6px;font-size:14.5px}
+.st{display:inline-flex;align-items:center;justify-content:center;padding:8px 14px;border-radius:999px;font-weight:700;white-space:nowrap;background:#fff;border:2px solid var(--c,var(--line));color:var(--c,var(--ink))}
+.arrow{color:var(--mute);font-weight:600;white-space:nowrap}
+.states .note{color:var(--mute);font-size:14px;line-height:1.45}
+@media(max-width:560px){.states{grid-template-columns:1fr;gap:6px}.states .st{justify-self:start}.states .arrow{padding-left:14px}.states .st:nth-child(3n){margin-bottom:10px}}
+.tall img{aspect-ratio:1200/1150;object-fit:cover;object-position:top}
+.stack{display:grid;gap:8px;margin:26px 0 0;padding:0;list-style:none;max-width:560px}
+.stack li{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:15px}
+.stack li b{flex:none;min-width:120px;font-size:14px}
+.stack li:not(:last-child){position:relative}
+.stack li:not(:last-child)::after{content:"↓";position:absolute;left:24px;bottom:-17px;color:var(--ocean);font-weight:800;font-size:14px;z-index:1}
+
+/* PocketWise extras */
+.formula{margin:26px 0 0;display:flex;flex-wrap:wrap;align-items:stretch;gap:10px;padding:0;list-style:none}
+.formula li{flex:1 1 170px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px 18px;position:relative}
+.formula li b{display:block;font-size:15.5px;margin-bottom:4px}
+.formula li span{display:block;font-size:14px;color:var(--mute);line-height:1.5}
+.formula li.op{flex:0 0 auto;display:grid;place-items:center;background:none;border:0;padding:0 2px;font-size:26px;font-weight:800;color:var(--ocean)}
+.formula li.res{background:var(--ocean);border-color:var(--ocean);color:#fff}
+.formula li.res span{color:#e4f4ea}
+.formula li.no{background:#fffaf6;border-style:dashed}
+@media(max-width:700px){.formula li.op{flex-basis:100%;padding:0;font-size:22px;line-height:1}}
+.suites.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:900px){.suites.four{grid-template-columns:1fr 1fr}}
+@media(max-width:480px){.suites.four{grid-template-columns:1fr}}
+.phones2{display:flex;gap:18px;justify-content:center;align-items:flex-start}
+.phones2 .zoom{flex:0 1 230px}
+.phones2 img{border-radius:22px;border:6px solid #1f2a44;box-shadow:var(--shadow, 0 18px 40px -18px rgba(23,35,64,.35));display:block;width:100%;height:auto}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5M11 18l-6-6 6-6"/></symbol>
+  <symbol id="i-ext" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
+  <symbol id="i-gh" viewBox="0 0 24 24"><path d="M9 19c-4 1.5-4-2-6-2.5M15 21v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12 12 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></symbol>
+  <symbol id="i-doc" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></symbol>
+</svg>
+<div class="progress" id="progress" aria-hidden="true"></div>
+
+<nav class="nav" aria-label="Étude de cas">
+  <a class="logo" href="../"><i aria-hidden="true"></i>Ted Sá</a>
+  <div class="toc">
+    <a href="#problem">Problème</a><a href="#number">Le chiffre</a><a href="#households">Ménages</a><a href="#engineering">Ingénierie</a><a href="#quality">Qualité</a><a href="#next">La suite</a>
+  </div>
+  <a class="lang" id="lang" href="pocketwise.html" hreflang="en" lang="en" data-set="en" aria-label="EN: view this page in English">EN</a>
+  <a class="btn sm" href="../#work"><svg class="i"><use href="#i-back"/></svg>Tous les projets</a>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <a class="crumb rv" href="../#work"><svg class="i"><use href="#i-back"/></svg>Portfolio · Projets choisis</a>
+    <div class="rv" style="--d:.05s"><span class="tag">Étude de cas · Appli de budget</span></div>
+    <h1 class="rv" style="--d:.1s">Pocketwise</h1>
+    <p class="lead rv" style="--d:.15s">Une appli de budget apaisante pour les particuliers et les couples au Canada. Chaque écran aide à répondre à trois questions : combien d’argent ai-je, qu’est-ce qui est dû bientôt, et combien puis-je dépenser sans risque?</p>
+    <div class="ctas rv" style="--d:.2s">
+      <a class="btn blue" href="https://unnotedme.github.io/pocketwise/" target="_blank" rel="noopener"><svg class="i"><use href="#i-ext"/></svg>Visite du produit</a>
+      <a class="btn lite" href="https://github.com/unnotedme/pocketwise" target="_blank" rel="noopener"><svg class="i"><use href="#i-gh"/></svg>Code sur GitHub</a>
+    </div>
+    <ul class="meta rv" style="--d:.25s">
+      <li><b>Rôle</b><span>Produit, API, applis web et mobile, sécurité et tests</span></li>
+      <li><b>Année</b><span>2026</span></li>
+      <li><b>Technologies</b><span>Java 21, Spring Boot 4, PostgreSQL 17, Next.js 16, Expo</span></li>
+      <li><b>Statut</b><span>Huit phases réalisées et testées; pas encore déployée</span></li>
+    </ul>
+    <div class="showcase rv" style="--d:.3s">
+      <div class="frame"><div class="bar"><i></i><i></i><i></i><span>Pocketwise · Tableau de bord</span></div>
+        <img src="../img/pocketwise.webp" width="1100" height="688" alt="Le tableau de bord Pocketwise : 1 306,98 $ disponibles jusqu’à la prochaine paie, le solde du compte et les dépenses du mois par catégorie (données fictives)" fetchpriority="high"></div>
+      <div class="phone"><img src="../img/pocketwise-phone.webp" width="420" height="909" alt="Le tableau de bord sur un écran de téléphone" loading="lazy"></div>
+    </div>
+    <div class="stats">
+      <div class="stat rv"><b data-n="249">249</b><span>tests de l’API, exécutés sur une vraie base PostgreSQL</span></div>
+      <div class="stat rv" style="--d:.08s"><b data-n="31">31</b><span>tables, créées par sept migrations versionnées</span></div>
+      <div class="stat rv" style="--d:.16s"><b data-n="3">3</b><span>applis dans un seul dépôt : API, web et téléphone</span></div>
+      <div class="stat rv" style="--d:.24s"><b data-n="0">0</b><span>violation d’accessibilité sur 12 écrans, ordinateur et téléphone</span></div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section id="problem">
+    <div class="wrap two">
+      <div class="rv">
+        <div class="kicker">Le problème</div>
+        <h2>La plupart des applis de budget montrent beaucoup de chiffres. Peu disent ce qu’on peut dépenser.</h2>
+        <p class="lead">Un solde bancaire, ce n’est pas de l’argent disponible. Le loyer est dû vendredi, le forfait de téléphone la semaine prochaine, et la paie n’arrive que le 30.</p>
+        <p>Et quand deux personnes partagent un logement, c’est souvent tout ou rien : tout partager, ou suivre les dépenses communes dans un tableur. Je voulais une appli honnête sur les chiffres, calme dans sa façon de parler d’argent, et privée par défaut quand on partage un ménage.</p>
+      </div>
+      <div class="rv" style="--d:.1s">
+        <h3>Pour qui</h3>
+        <div class="roles">
+          <div class="role"><b><span class="dot" style="background:var(--ocean)"></span>Jeune professionnel seul</b><span>Sait ce qui reste après le loyer et les factures jusqu’à la prochaine paie</span></div>
+          <div class="role"><b><span class="dot" style="background:var(--terra)"></span>Un couple qui partage un logement</b><span>Partage les frais communs équitablement tout en gardant certaines dépenses privées</span></div>
+          <div class="role"><b><span class="dot" style="background:var(--jac)"></span>Une famille</b><span>Coordonne les factures du ménage, qui les paie, et les rappels</span></div>
+          <div class="role"><b><span class="dot" style="background:var(--butter)"></span>Une personne soucieuse de sa vie privée</b><span>Fait son budget sans jamais connecter de banque : tout fonctionne en saisie manuelle</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="alt" id="number">
+    <div class="wrap">
+      <div class="narrow rv" style="margin-left:0">
+        <div class="kicker">Le chiffre qui compte</div>
+        <h2>« Disponible à dépenser » est prudent, exprès.</h2>
+        <p class="lead">C’est le chiffre principal du tableau de bord : il doit inspirer confiance. Il ne compte que l’argent déjà là, jamais celui qu’on attend.</p>
+      </div>
+      <ul class="formula rv" aria-label="Calcul du montant disponible à dépenser">
+        <li><b>Solde</b><span>des comptes que vous avez choisi d’inclure</span></li>
+        <li class="op" aria-hidden="true">−</li>
+        <li><b>Factures impayées</b><span>dues avant la prochaine paie, y compris celles en retard</span></li>
+        <li class="op" aria-hidden="true">−</li>
+        <li><b>Épargne prévue</b><span>ce qui reste de la contribution du mois à chaque objectif</span></li>
+        <li class="op" aria-hidden="true">=</li>
+        <li class="res"><b>Disponible à dépenser</b><span>présenté comme une estimation, chaque terme expliqué</span></li>
+      </ul>
+      <p class="example rv"><b>Non compté :</b> votre prochaine paie. Un revenu attendu n’est jamais traité comme de l’argent déjà reçu, et les factures dues le jour même de la paie sont réputées payées par cette paie.</p>
+      <div class="two" style="margin-top:40px;align-items:center">
+        <figure class="rv" style="margin:0">
+<pre><span class="c">// Bills due on payday itself are paid from that pay.</span>
+LocalDate billsThrough = payday
+    .map(p -&gt; p.expectedDate().minusDays(<span class="n">1</span>))
+    .orElse(monthEnd);
+List&lt;BillOccurrenceResponse&gt; billsDue = billOcc.stream()
+    .filter(unpaid)
+    .filter(o -&gt; !o.dueDate().isAfter(billsThrough))
+    .toList();
+BigDecimal plannedSavings =
+    goals.plannedRemainingThisMonth(
+        userId, currency, today);
+String available = includedBalance
+    .subtract(billsDueTotal)
+    .subtract(plannedSavings);</pre>
+          <figcaption class="codecap">Tiré de <code>DashboardService.java</code>, légèrement abrégé. L’argent est toujours un <code>BigDecimal</code>, jamais un nombre à virgule flottante.</figcaption>
+        </figure>
+        <div class="rv" style="--d:.1s">
+          <h3>Montrer le calcul</h3>
+          <p>L’API renvoie chaque terme, pas seulement le résultat, et le tableau de bord a un panneau « Comment est-ce calculé? ». Si le chiffre semble faux, on voit exactement pourquoi.</p>
+          <h3>Calme, sans jugement</h3>
+          <p>Pocketwise ne culpabilise jamais. Il dit « Vous avez utilisé 92 % de ce budget », pas « Vous avez explosé votre budget ». Aucun rouge alarmant pour des dépenses normales, et les rappels sont écrits dans le même esprit.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="households">
+    <div class="wrap">
+      <div class="narrow rv" style="margin-left:0">
+        <div class="kicker">Ménages</div>
+        <h2>Partager un logement sans tout partager.</h2>
+        <p class="lead">Se joindre à un ménage n’expose jamais vos dépenses privées. Voici les règles qui rendent le partage sûr, chacune appliquée par le serveur à chaque requête.</p>
+      </div>
+      <div class="decisions">
+        <article class="dec rv">
+          <div class="q">Privé par défaut</div>
+          <h3>Les dossiers appartiennent aux personnes</h3>
+          <p>Chaque transaction, facture et source de revenu a un propriétaire et est soit privée, soit partagée. La base de données refuse elle-même un dossier partagé sans ménage, ou privé avec un ménage.</p>
+<pre><span class="k">ALTER TABLE</span> transactions
+  <span class="k">ADD CONSTRAINT</span> transactions_ownership_shape
+    <span class="k">CHECK</span> ((ownership = <span class="s">'SHARED'</span>)
+         = (household_id <span class="k">IS NOT NULL</span>)),
+  <span class="c">-- Moving money between your own accounts</span>
+  <span class="c">-- is never a household expense.</span>
+  <span class="k">ADD CONSTRAINT</span> transactions_shared_not_transfer
+    <span class="k">CHECK</span> (ownership = <span class="s">'PRIVATE'</span>
+        <span class="k">OR</span> direction &lt;&gt; <span class="s">'TRANSFER'</span>);</pre>
+        </article>
+        <article class="dec rv" style="--d:.08s">
+          <div class="q">Pas de double comptage</div>
+          <h3>Une personne est responsable</h3>
+          <p>Tout membre du ménage peut payer une facture partagée, mais une seule personne en est responsable. Seul son montant disponible met l’argent de côté : une facture partagée n’est jamais soustraite deux fois.</p>
+        </article>
+        <article class="dec rv">
+          <div class="q">Invitations sûres</div>
+          <h3>Un courriel transféré ne donne rien</h3>
+          <p>Une invitation est liée à une adresse courriel, et seule la personne connectée dont le courriel <em>vérifié</em> correspond peut l’accepter. Le courriel ne contient aucun lien secret : le transférer est sans danger.</p>
+        </article>
+        <article class="dec rv" style="--d:.08s">
+          <div class="q">Partir proprement</div>
+          <h3>Vos données partent avec vous</h3>
+          <p>Quand quelqu’un part, ses dossiers partagés redeviennent privés et les factures dont il était responsable reviennent au propriétaire. Si le dernier membre part, le ménage est fermé et les invitations en attente sont révoquées.</p>
+        </article>
+      </div>
+      <figure class="rv" style="margin:40px 0 0">
+        <button class="zoom" type="button" data-cap="Les budgets disent où ils en sont en mots, pas seulement en couleurs"><span class="frame" style="display:block"><span class="bar"><i></i><i></i><i></i><span>Budgets</span></span><img src="../img/pw/budgets.webp" width="1200" height="769" alt="Budgets : épicerie utilisée à 88 % et presque atteinte, restaurants et transport sur la bonne voie" loading="lazy"></span></button>
+      </figure>
+    </div>
+  </section>
+
+  <section class="alt" id="engineering">
+    <div class="wrap">
+      <div class="narrow rv" style="margin-left:0">
+        <div class="kicker">Choix techniques</div>
+        <h2>Conçu pour que les chiffres ne dérivent pas.</h2>
+        <p class="lead">Le dépôt consigne 29 décisions de conception. Voici celles qui gardent l’argent exact et le système simple à exploiter.</p>
+      </div>
+      <div class="decisions">
+        <article class="dec rv">
+          <div class="q">Calculé, pas stocké</div>
+          <h3>Aucune tâche de nuit qui échoue</h3>
+          <p>Les soldes et les états des factures, comme « due » ou « en retard », sont calculés au moment de la consultation, dans votre fuseau horaire, à partir des faits stockés. Rien ne peut se désynchroniser.</p>
+        </article>
+        <article class="dec rv" style="--d:.08s">
+          <div class="q">Dates récurrentes</div>
+          <h3>Une facture du 31 janvier tombe le 28 février</h3>
+          <p>Les dates mensuelles sont calculées à partir du premier mois et ramenées à la fin des mois plus courts : une facture due le 31 revient le 31 mars. Les occurrences sont créées à la demande et ne peuvent pas être dupliquées.</p>
+        </article>
+        <article class="dec rv">
+          <div class="q">Dossiers liés</div>
+          <h3>Payer une facture crée la transaction</h3>
+          <p>Marquer une facture payée ou une paie reçue crée une transaction liée : les soldes restent exacts sans double saisie. Supprimer cette transaction annule le paiement, dans la même transaction de base de données.</p>
+        </article>
+        <article class="dec rv" style="--d:.08s">
+          <div class="q">Rappels fiables</div>
+          <h3>Les avis passent par une boîte d’envoi</h3>
+          <p>Chaque rappel est écrit une seule fois, et chaque canal (courriel, notification mobile, notification du navigateur) a sa propre ligne de livraison avec nouvelles tentatives. Un fournisseur de courriel lent ne retarde jamais la liste dans l’appli, et un redémarrage n’envoie jamais deux fois.</p>
+<pre><span class="k">SELECT</span> id <span class="k">FROM</span> notification_deliveries
+ <span class="k">WHERE</span> status = <span class="s">'PENDING'</span>
+   <span class="k">AND</span> next_attempt_at &lt;= ?
+ <span class="k">ORDER BY</span> next_attempt_at <span class="k">LIMIT</span> <span class="n">50</span>
+ <span class="k">FOR UPDATE SKIP LOCKED</span></pre>
+        </article>
+        <article class="dec rv">
+          <div class="q">Banque facultative</div>
+          <h3>Les webhooks sont des indices, pas des données</h3>
+          <p>Connecter une banque n’est jamais obligatoire. Quand on le fait, un webhook bancaire ne fait que déclencher une synchronisation, et les données viennent toujours de l’API de la banque. Un webhook manqué, répété ou dans le désordre ne peut rien corrompre.</p>
+        </article>
+        <article class="dec rv" style="--d:.08s">
+          <div class="q">Jetons de design partagés</div>
+          <h3>Une seule apparence, contraste testé</h3>
+          <p>Le web et le téléphone utilisent les mêmes jetons de couleur, d’espacement et de typographie. Un test vérifie les contrastes : le gris proposé mesurait 3,79:1, sous le minimum de 4,5:1, et il est devenu <code>#5F6B63</code> à 5,14:1.</p>
+        </article>
+      </div>
+      <div class="narrow rv" style="margin:56px 0 0">
+        <h3>Un dépôt, trois applis</h3>
+        <p>Un monodépôt pnpm contient l’API, l’appli web, l’appli mobile et quatre paquets partagés. Le web et le téléphone utilisent les mêmes schémas de validation Zod, le même client d’API typé et les mêmes fonctions monétaires : une règle écrite une fois s’applique partout.</p>
+      </div>
+      <ol class="stack rv">
+        <li><b>Expo + Next.js</b><span>Appli mobile et appli web, toutes deux en TypeScript strict</span></li>
+        <li><b>Paquets partagés</b><span>Types, validation, jetons de design et client d’API</span></li>
+        <li><b>Spring Boot 4</b><span>Une API organisée par module, avec des JWT de courte durée et des jetons de rafraîchissement renouvelés</span></li>
+        <li><b>PostgreSQL 17</b><span>Schéma géré par les migrations Flyway; Hibernate ne fait que le valider</span></li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="features">
+    <div class="wrap">
+      <div class="narrow rv" style="margin-left:0">
+        <div class="kicker">Fonctions</div>
+        <h2>Tout ce qui entoure le chiffre principal.</h2>
+        <p class="lead">Réalisée en huit phases, des comptes et factures aux ménages, rappels, rapports et outils financiers. Les captures utilisent des données fictives.</p>
+      </div>
+      <div class="feature rv">
+        <div class="txt"><h3>Factures et calendrier</h3><p>Voyez ce qui est dû, en retard ou en paiement automatique, et marquez une facture payée en un clic. Le calendrier montre les paies, les factures et les dépenses de chaque jour. Pocketwise repère aussi les prélèvements récurrents et propose de les ajouter comme factures.</p></div>
+        <button class="zoom" type="button" data-cap="Factures : dues, en retard ou en paiement automatique"><span class="frame" style="display:block"><span class="bar"><i></i><i></i><i></i><span>Factures</span></span><img src="../img/pw/bills.webp" width="1200" height="769" alt="Factures : eau en retard, électricité due aujourd’hui, forfait de téléphone en paiement automatique, chacune avec Marquer payée et Passer" loading="lazy"></span></button>
+      </div>
+      <div class="feature flip rv">
+        <div class="txt"><h3>Des rapports sans bibliothèque de graphiques</h3><p>Revenus et dépenses, dépenses par catégorie, tendances, et personnel par rapport au partagé. Les graphiques sont en SVG simple : chacun a un résumé d’une ligne, des infobulles accessibles au clavier et un bouton « Afficher en tableau » avec les mêmes chiffres.</p></div>
+        <button class="zoom" type="button" data-cap="Rapports : revenus et dépenses sur six mois"><span class="frame" style="display:block"><span class="bar"><i></i><i></i><i></i><span>Rapports</span></span><img src="../img/pw/reports.webp" width="1200" height="769" alt="Rapports : revenus et dépenses sur six mois, avec une infobulle sur un mois" loading="lazy"></span></button>
+      </div>
+      <div class="feature rv">
+        <div class="txt"><h3>Des rappels respectueux</h3><p>Factures dues, paies et budgets, dans un ton calme, par courriel, notification mobile ou du navigateur. Les heures de silence retiennent tout sauf la liste dans l’appli, les courriels ne vont qu’aux adresses confirmées, et les notifications ne s’activent qu’après un clic.</p></div>
+        <button class="zoom" type="button" data-cap="Des rappels au ton calme"><span class="frame" style="display:block"><span class="bar"><i></i><i></i><i></i><span>Avis</span></span><img src="../img/pw/notifications.webp" width="1200" height="769" alt="Avis : rappels calmes de factures dues et d’une paie attendue" loading="lazy"></span></button>
+      </div>
+      <div class="feature flip rv">
+        <div class="txt"><h3>Outils financiers : voir venir</h3><p>Importez un relevé bancaire (CSV, OFX ou QFX) avec aperçu et annulation, créez des règles de catégorie, voyez votre solde jour par jour pour les 30 à 90 prochains jours, et demandez « Est-ce que j’en ai les moyens? » avant un achat. Les ménages ont une vue de règlement de qui doit quoi à qui.</p></div>
+        <button class="zoom" type="button" data-cap="Le calendrier : paies, factures et dépenses quotidiennes"><span class="frame" style="display:block"><span class="bar"><i></i><i></i><i></i><span>Calendrier</span></span><img src="../img/pw/calendar.webp" width="1200" height="769" alt="Calendrier de décembre 2026 avec les dépenses quotidiennes et des points pour les paies et les factures" loading="lazy"></span></button>
+      </div>
+      <div class="feature flip rv">
+        <div class="txt"><h3>Ajout rapide, sur tout écran</h3><p>Ajouter une dépense prend quelques secondes : un montant et sa raison suffisent, tout le reste a des valeurs par défaut sensées. L’appli mobile couvre l’usage quotidien : tableau de bord, ajout rapide, budgets, objectifs d’épargne et rapports.</p></div>
+        <div class="phones2">
+          <button class="zoom" type="button" data-cap="Ajout rapide sur téléphone : montant et raison, puis Ajouter la dépense"><img src="../img/pw/phone-quick-add.webp" width="420" height="909" alt="Ajout rapide sur téléphone : montant et raison, puis Ajouter la dépense" loading="lazy"></button>
+          <button class="zoom" type="button" data-cap="Le tableau de bord sur un écran de téléphone"><img src="../img/pw/phone-dashboard.webp" width="420" height="909" alt="Le tableau de bord sur un écran de téléphone" loading="lazy"></button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="alt" id="quality">
+    <div class="wrap">
+      <div class="narrow rv" style="margin-left:0">
+        <div class="kicker">Qualité et sécurité</div>
+        <h2>Testé à chaque niveau.</h2>
+        <p class="lead">Chaque phase s’est terminée par une exécution complète des tests, et les résultats sont consignés dans le dépôt, y compris ce qui n’a pas été testé.</p>
+      </div>
+      <div class="suites four">
+        <div class="suite rv" style="--c:var(--ocean)"><b>249</b><h3>Tests de l’API</h3><p>JUnit 5 et Testcontainers, sur une vraie base PostgreSQL</p></div>
+        <div class="suite rv" style="--c:var(--blue);--d:.06s"><b>50</b><h3>Tests web</h3><p>Vitest et React Testing Library</p></div>
+        <div class="suite rv" style="--c:var(--jac);--d:.12s"><b>25</b><h3>Tests mobiles</h3><p>jest-expo et React Native Testing Library</p></div>
+        <div class="suite rv" style="--c:var(--terra);--d:.18s"><b>11</b><h3>Parcours de bout en bout</h3><p>Playwright sur ordinateur et téléphone, avec un balayage d’accessibilité axe</p></div>
+      </div>
+      <div class="two" style="margin-top:44px">
+        <div class="rv">
+          <h3>La sécurité, dans le code</h3>
+          <ul class="checks">
+            <li><code>15m</code><span>Les jetons d’accès durent 15 minutes. Les jetons de rafraîchissement sont stockés hachés et renouvelés, et réutiliser un ancien révoque toute la famille.</span></li>
+            <li><code>web</code><span>Sur le web, le jeton d’accès ne vit qu’en mémoire, et le jeton de rafraîchissement dans un témoin HttpOnly protégé contre le CSRF.</span></li>
+            <li><code>AES</code><span>Les jetons bancaires sont chiffrés en AES-256-GCM, liés à leur propre connexion, et jamais envoyés à l’appli ni écrits dans les journaux.</span></li>
+            <li><code>IP</code><span>Les journaux ne contiennent jamais de mots de passe, de jetons ni de numéros de compte, et les adresses IP ne sont gardées que sous forme de hachages salés.</span></li>
+          </ul>
+        </div>
+        <div class="rv" style="--d:.1s">
+          <h3>Vos données, vos droits</h3>
+          <p>Vous pouvez télécharger toutes vos données en JSON depuis les Paramètres, et supprimer votre compte efface vos données financières et vos liens de connexion. La connexion avec Google ou Apple vérifie le jeton signé du fournisseur sur le serveur, sans secret client stocké.</p>
+          <p>Le dépôt comprend une revue de sécurité écrite et une autoévaluation selon la LPRPDE, la loi canadienne sur la protection des renseignements personnels. Les deux précisent clairement qu’elles ne sont ni un audit ni un avis juridique.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="next">
+    <div class="narrow">
+      <div class="rv">
+        <div class="kicker">Limites connues et suite</div>
+        <h2>Réalisée et testée. Pas encore lancée.</h2>
+        <p class="lead">Pocketwise n’est pas utilisée publiquement. Une appli financière a besoin de plus que des tests réussis avant que de vraies personnes lui fassent confiance, et le dépôt est franc sur ce qui reste à faire.</p>
+      </div>
+      <ul class="limits rv">
+        <li><b>Avant une bêta</b><span>Un environnement de préproduction, un test d’intrusion indépendant et une revue juridique de la confidentialité. Le Terraform pour AWS au Canada est écrit mais n’a pas été appliqué.</span></li>
+        <li><b>Constats de sécurité ouverts</b><span>Pas encore de connexion multifacteur, les clés des jetons bancaires ont besoin d’un service de clés géré (la connexion bancaire reste donc désactivée en production), et la politique de sécurité web permet encore les scripts en ligne.</span></li>
+        <li><b>Parité de l’appli mobile</b><span>L’appli mobile couvre l’usage quotidien, mais la configuration des factures, revenus et budgets, les outils financiers et la connexion Google ou Apple ne sont pour l’instant que sur le web.</span></li>
+        <li><b>Les estimations restent des estimations</b><span>La détection des factures et la prévision des dépenses courantes sont des heuristiques, et elles sont présentées comme telles. L’import de relevés a été testé avec des fichiers d’exemple au format de cinq grandes banques canadiennes, pas avec tous les vrais téléchargements.</span></li>
+        <li><b>Un test manuel au lecteur d’écran</b><span>Les vérifications automatiques sont propres, mais des tests avec VoiceOver et TalkBack, et avec des personnes qui les utilisent, devraient accompagner la bêta.</span></li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<section class="end">
+  <div class="wrap">
+    <h2 class="rv">Faites la visite.</h2>
+    <p class="rv">La visite du produit présente chaque écran avec des données fictives (en anglais). Le code, la documentation et les décisions de conception sont sur GitHub.</p>
+    <div class="ctas rv">
+      <a class="btn" href="https://unnotedme.github.io/pocketwise/" target="_blank" rel="noopener"><svg class="i"><use href="#i-ext"/></svg>Visite du produit</a>
+      <a class="btn ghost" href="https://github.com/unnotedme/pocketwise" target="_blank" rel="noopener"><svg class="i"><use href="#i-gh"/></svg>Code</a>
+      <a class="btn ghost" href="campuscore-fr.html"><svg class="i"><use href="#i-doc"/></svg>Suivant : étude de cas CampusCore</a>
+      <a class="btn ghost" href="../#work"><svg class="i"><use href="#i-back"/></svg>Retour au portfolio</a>
+    </div>
+  </div>
+</section>
+<footer><div class="wrap"><span>© 2026 Ted Sá</span><a href="../">unnotedme.github.io/portfolio</a></div></footer>
+
+<dialog class="lb" id="lb" aria-label="Capture d’écran">
+  <form method="dialog"><button type="submit" aria-label="Fermer">×</button></form>
+  <img id="lbImg" alt="">
+  <p id="lbCap"></p>
+</dialog>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* reveal */
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), {threshold:.1});
+document.querySelectorAll('.rv').forEach(el => el.closest('.hero') && !el.closest('.stats') ? setTimeout(() => el.classList.add('in'), 60) : io.observe(el));
+
+/* count up */
+const cio = new IntersectionObserver(es => es.forEach(e => {
+  if (!e.isIntersecting) return; cio.unobserve(e.target);
+  const el = e.target, n = +el.dataset.n; if (still || !n) return;
+  const t0 = performance.now();
+  const step = t => { const k = Math.min((t - t0) / 1100, 1); el.textContent = Math.round(n * (1 - (1 - k) ** 3)); if (k < 1) requestAnimationFrame(step); };
+  el.textContent = 0; requestAnimationFrame(step);
+}), {threshold:.6});
+document.querySelectorAll('[data-n]').forEach(el => cio.observe(el));
+
+/* reading progress + current section */
+const bar = $('#progress'), links = [...document.querySelectorAll('.toc a')];
+const secs = links.map(a => document.querySelector(a.getAttribute('href')));
+let tick = false;
+const onScroll = () => {
+  tick = false;
+  const h = document.documentElement.scrollHeight - innerHeight;
+  bar.style.transform = `scaleX(${h > 0 ? scrollY / h : 0})`;
+  let cur = -1; secs.forEach((s, i) => { if (s && s.getBoundingClientRect().top < innerHeight * .35) cur = i; });
+  links.forEach((a, i) => a.classList.toggle('on', i === cur));
+};
+addEventListener('scroll', () => { if (!tick) { tick = true; requestAnimationFrame(onScroll); } }, {passive:true});
+onScroll();
+
+/* language switch: remember the choice for the whole site */
+$('#lang').addEventListener('click', e => { try { localStorage.setItem('ts-lang', e.currentTarget.dataset.set); } catch (err) {} e.currentTarget.href += location.hash; });
+
+/* screenshot lightbox */
+const lb = $('#lb'), lbImg = $('#lbImg'), lbCap = $('#lbCap');
+document.querySelectorAll('button.zoom').forEach(b => b.addEventListener('click', () => {
+  const img = b.querySelector('img');
+  lbImg.src = img.src; lbImg.alt = img.alt; lbCap.textContent = b.dataset.cap || '';
+  lb.showModal();
+}));
+lb.addEventListener('click', e => { if (e.target === lb) lb.close(); });
+}
+</script>
+</body>
+</html>
