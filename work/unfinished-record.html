@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Canada's Unfinished Record case study · Ted Sá</title>
+<meta name="description" content="How Ted Sá built Canada's Unfinished Record: a data pipeline, a bitemporal PostgreSQL database and a 28,000-page bilingual site tracing Canadian rights law since 1867.">
+<link rel="canonical" href="https://unnotedme.github.io/portfolio/work/unfinished-record.html">
+<link rel="alternate" hreflang="en" href="https://unnotedme.github.io/portfolio/work/unfinished-record.html">
+<link rel="alternate" hreflang="fr" href="https://unnotedme.github.io/portfolio/work/unfinished-record-fr.html">
+<script>try{var l=localStorage.getItem('ts-lang')||(/^fr\b/i.test(navigator.language)?'fr':'en');if(l==='fr')location.replace('unfinished-record-fr.html'+location.hash)}catch(e){}</script>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<meta name="theme-color" content="#f6e4e8">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://unnotedme.github.io/portfolio/work/unfinished-record.html">
+<meta property="og:title" content="Canada's Unfinished Record: what did the law say, and when?">
+<meta property="og:description" content="4,905 federal laws in English and French, every version since 2003, traced back to the original file. A case study by Ted Sá.">
+<meta property="og:image" content="https://unnotedme.github.io/portfolio/img/unfinished-record.webp">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "CreativeWork", "name": "Canada's Unfinished Record", "about": "Bilingual research archive of Canadian rights, equality and accessibility law", "inLanguage": "en", "url": "https://unnotedme.github.io/portfolio/work/unfinished-record.html", "author": {"@type": "Person", "name": "Ted Sá", "url": "https://unnotedme.github.io/portfolio/"}, "programmingLanguage": ["Python", "SQL", "JavaScript"]}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap"></noscript>
+<style>
+:root{
+  color-scheme:light;
+  --bg:#fffdf8; --ink:#1c2a48; --mute:#56637f; --line:#e8e4da;
+  --ocean:#8a2440; --sky:#c0566f; --tint:#f6e4e8; --blob:#e8b4c0; --blue:#2f5bd8; --sand2:#fdf3dc;
+  --terra:#d8744a; --gum:#3f9168; --jac:#8a6cc8; --butter:#f6cf5f;
+  --r:22px; --ease:cubic-bezier(.2,.8,.2,1);
+}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:90px;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 "Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+a{color:inherit}
+img{display:block;max-width:100%;height:auto}
+:focus-visible{outline:3px solid var(--butter);outline-offset:3px;border-radius:6px}
+svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.wrap{width:min(100% - 36px,1120px);margin-inline:auto}
+.narrow{width:min(100% - 36px,760px);margin-inline:auto}
+h1,h2,h3{margin:0;font-weight:800;letter-spacing:-.025em;line-height:1.08}
+h2{font-size:clamp(30px,4.2vw,44px);margin-bottom:18px}
+h3{font-size:21px;margin-bottom:8px}
+p{margin:0 0 16px}
+.kicker{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:15px;color:var(--ocean);margin-bottom:12px}
+.kicker::before{content:"";width:22px;height:4px;border-radius:4px;background:currentColor}
+.lead{font-size:clamp(18px,1.7vw,20px);color:var(--mute)}
+code,pre{font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace}
+:not(pre)>code{overflow-wrap:anywhere;font-size:.86em;background:#f8e9ed;color:#6e1a33;padding:2px 6px;border-radius:6px}
+
+/* reveal */
+.rv{opacity:0;transform:translateY(28px);transition:opacity .7s var(--ease),transform .7s var(--ease);transition-delay:var(--d,0s)}
+.rv.in{opacity:1;transform:none}
+
+/* nav */
+.nav{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:20;width:min(100% - 24px,1120px);display:flex;align-items:center;gap:10px;padding:8px 8px 8px 18px;border-radius:999px;background:rgba(255,255,255,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 6px 24px rgba(28,42,72,.08)}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;text-decoration:none;font-size:18px;white-space:nowrap}
+.logo i{width:28px;height:28px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffe9a0,var(--butter) 60%,var(--terra))}
+.toc{display:flex;gap:2px;margin-left:auto}
+.toc a{white-space:nowrap;padding:8px 12px;border-radius:999px;text-decoration:none;font-weight:600;font-size:14.5px;color:var(--mute);transition:background .2s,color .2s}
+.toc a:hover,.toc a.on{background:#fff;color:var(--ink)}
+.btn{display:inline-flex;align-items:center;gap:9px;padding:12px 20px;min-height:46px;border-radius:999px;font-weight:700;font-size:15.5px;text-decoration:none;background:var(--ink);color:#fff;transition:transform .25s var(--ease),box-shadow .25s;white-space:nowrap}
+.btn:hover{transform:translateY(-3px);box-shadow:0 12px 26px rgba(28,42,72,.2)}
+.btn.lite{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1px rgba(28,42,72,.12)}
+.btn.blue{background:var(--ocean)}
+.btn.sm{padding:8px 16px;min-height:42px;font-size:14.5px}
+.lang{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:42px;padding:0 12px;border-radius:999px;font-weight:700;font-size:14px;text-decoration:none;color:var(--ink);background:rgba(255,255,255,.85);box-shadow:inset 0 0 0 1px rgba(28,42,72,.12)}
+.lang:hover{background:#fff}
+@media(max-width:1060px){.toc{display:none}.nav .lang{margin-left:auto}}
+.progress{position:fixed;top:0;left:0;height:3px;z-index:30;background:linear-gradient(90deg,var(--sky),var(--ocean),var(--jac));transform-origin:0 50%;transform:scaleX(0);width:100%}
+
+/* hero */
+.hero{position:relative;overflow:hidden;background:linear-gradient(180deg,var(--tint),#fcf4f6 70%,var(--bg));padding:130px 0 60px}
+.hero::before{content:"";position:absolute;width:620px;height:620px;border-radius:50%;background:var(--blob);opacity:.45;right:-180px;top:-160px}
+.hero .wrap{position:relative}
+.crumb{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:14.5px;color:var(--ocean);text-decoration:none;margin-bottom:18px}
+.crumb:hover{text-decoration:underline}
+.tag{display:inline-block;font-weight:700;font-size:14px;padding:5px 12px;border-radius:999px;background:#fff;color:var(--ocean);margin-bottom:14px}
+.hero h1{font-size:clamp(46px,8vw,96px);letter-spacing:-.04em}
+.hero .lead{max-width:40ch;margin:16px 0 26px}
+.hero .ctas{display:flex;flex-wrap:wrap;gap:12px}
+.meta{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:44px 0 0;padding:0;list-style:none}
+.meta li{background:rgba(255,255,255,.75);border-radius:16px;padding:14px 18px}
+.meta b{display:block;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);margin-bottom:2px}
+.meta span{font-weight:600;font-size:15.5px;line-height:1.45;display:block}
+@media(max-width:820px){.meta{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.showcase{position:relative;margin-top:44px;padding-right:90px}
+.frame{border-radius:16px;background:#fff;box-shadow:0 34px 70px -22px rgba(28,42,72,.38),0 0 0 1px rgba(28,42,72,.06);overflow:hidden}
+.bar{display:flex;align-items:center;gap:7px;padding:10px 14px;background:#f3f1ec}
+.bar i{width:11px;height:11px;border-radius:50%;background:#e0574c}.bar i:nth-child(2){background:#f6c34f}.bar i:nth-child(3){background:#5fae84}
+.bar span{margin-left:10px;flex:1;background:#fff;border-radius:8px;padding:3px 12px;font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.phone{position:absolute;right:0;bottom:-26px;width:min(26%,210px);border-radius:28px;padding:7px;background:#1c2a48;box-shadow:0 30px 60px -18px rgba(28,42,72,.5)}
+.phone img{border-radius:22px}
+@media(max-width:640px){.showcase{padding-right:46px}.phone{width:34%}}
+
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:70px}
+.stat{border-radius:var(--r);padding:22px;color:#fff;position:relative;overflow:hidden}
+.stat::after{content:"";position:absolute;right:-24px;top:-24px;width:84px;height:84px;border-radius:50%;background:rgba(255,255,255,.18)}
+.stat b{display:block;font-size:clamp(40px,4.6vw,54px);line-height:1;font-weight:800;letter-spacing:-.04em;margin-bottom:6px}
+.stat span{font-weight:600;font-size:15px;line-height:1.4;display:block}
+.stat:nth-child(1){background:var(--ocean)}.stat:nth-child(2){background:var(--terra)}.stat:nth-child(3){background:var(--gum)}.stat:nth-child(4){background:var(--jac)}
+@media(max-width:820px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* sections */
+section{padding:clamp(70px,9vw,110px) 0}
+.alt{background:linear-gradient(var(--bg),var(--sand2) 10%,var(--sand2) 90%,var(--bg))}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,5vw,64px);align-items:start}
+@media(max-width:860px){.two{grid-template-columns:1fr}}
+.roles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:8px}
+.role{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.role b{display:block;font-size:16px}
+.role span{font-size:14.5px;color:var(--mute);line-height:1.5;display:block}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;vertical-align:1px}
+
+/* trace diagram */
+.trace{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:26px 0 8px;padding:0;list-style:none;counter-reset:t}
+.trace li{position:relative;background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;counter-increment:t}
+.trace li::before{content:counter(t);display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--tint);color:var(--ocean);font-weight:800;font-size:14px;margin-bottom:8px}
+.trace li:not(:last-child)::after{content:"";position:absolute;right:-12px;top:30px;width:12px;height:2px;background:var(--blob)}
+.trace b{display:block;font-size:15.5px}
+.trace code{display:inline-block;margin-top:6px}
+.trace span{font-size:14px;color:var(--mute);display:block;line-height:1.5}
+@media(max-width:820px){.trace{grid-template-columns:1fr 1fr}.trace li::after{display:none}}
+
+pre{margin:0;background:#16203a;color:#dbe4ff;border-radius:16px;padding:18px 20px;font-size:13.5px;line-height:1.65;overflow-x:auto;box-shadow:0 20px 40px -24px rgba(28,42,72,.5)}
+pre .k{color:#8fb4ff}pre .s{color:#ffd48a}pre .c{color:#7f8db0;font-style:italic}pre .n{color:#9fe0c4}
+.codecap{font-size:14px;color:var(--mute);margin:10px 4px 0}
+
+/* decisions */
+.decisions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:30px}
+.dec{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:22px 22px 20px;display:flex;flex-direction:column}
+.dec .q{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--terra);margin-bottom:6px}
+.dec p{font-size:15.5px;color:#3b4763;margin-bottom:14px}
+.dec pre{margin-top:auto;font-size:12.5px;padding:14px 16px}
+@media(max-width:860px){.decisions{grid-template-columns:1fr}}
+
+/* rules list */
+.checks{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:10px}
+.checks li{display:flex;gap:12px;align-items:flex-start;font-size:16px}
+.checks li code{flex:none;margin-top:2px}
+
+/* gallery */
+.feature{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:clamp(24px,4vw,54px);align-items:center;margin-top:56px}
+.feature.flip{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}
+.feature.flip .txt{order:2}
+.feature .txt p{color:#3b4763}
+@media(max-width:860px){.feature,.feature.flip{grid-template-columns:1fr}.feature.flip .txt{order:0}}
+button.zoom{all:unset;display:block;cursor:zoom-in;border-radius:16px}
+button.zoom:focus-visible{outline:3px solid var(--butter);outline-offset:4px}
+
+/* a11y */
+.phones{display:flex;gap:16px;justify-content:center}
+.phones .phone{position:static;width:min(46%,220px)}
+
+/* tests */
+.suites{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:26px}
+.suite{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:22px}
+.suite b{display:block;font-size:44px;line-height:1;font-weight:800;letter-spacing:-.04em;color:var(--c)}
+.suite h3{margin:10px 0 6px;font-size:18px}
+.suite p{font-size:15px;color:var(--mute);margin:0}
+@media(max-width:760px){.suites{grid-template-columns:1fr}}
+
+/* limits */
+.limits{list-style:none;padding:0;margin:20px 0 0;display:grid;gap:12px}
+.limits li{background:#fff;border:1px solid var(--line);border-left:4px solid var(--butter);border-radius:12px;padding:14px 18px;font-size:16px}
+.limits b{display:block}
+
+/* end */
+.end{background:linear-gradient(160deg,#8a2440,#b2475f 50%,#2f5bd8);color:#fff;text-align:center;padding:clamp(80px,10vw,120px) 0}
+.end h2{color:#fff;max-width:16ch;margin:0 auto 14px}
+.end p{color:#e3e8ff;max-width:50ch;margin:0 auto 28px}
+.end .ctas{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.end .btn{background:#fff;color:var(--ink)}
+.end .btn.ghost{background:rgba(255,255,255,.14);color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.4)}
+footer{padding:26px 0;font-size:14.5px;color:var(--mute)}
+footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+
+/* lightbox */
+dialog.lb{border:0;padding:0;background:transparent;max-width:min(96vw,1300px);width:100%}
+dialog.lb::backdrop{background:rgba(16,22,40,.82)}
+dialog.lb img{border-radius:14px;width:100%;box-shadow:0 30px 80px rgba(0,0,0,.4)}
+dialog.lb p{color:#fff;text-align:center;margin:12px 0 0;font-weight:600}
+dialog.lb button{position:absolute;top:-6px;right:-6px;width:44px;height:44px;border-radius:50%;border:0;background:#fff;color:var(--ink);font-size:24px;line-height:1;cursor:pointer}
+
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .rv{opacity:1;transform:none;transition:none}
+  .btn{transition:none}.btn:hover{transform:none}
+  .progress{display:none}
+}
+@media print{
+  @page{margin:16mm 14mm}
+  body{font-size:11pt;background:#fff}
+  .nav,.progress,.end .ctas,dialog,.hero::before,.lang{display:none!important}
+  .rv{opacity:1!important;transform:none!important}
+  *{box-shadow:none!important}
+  .hero{padding:0 0 8mm;background:none}
+  section{padding:8mm 0}
+  .alt,.end{background:none!important;color:#111;text-align:left}
+  .end h2,.end p{color:#111;margin-left:0}
+  .stat{background:none!important;color:#111;border:1px solid #ddd}
+  .stat::after{display:none}
+  pre{background:#f5f5f5;color:#111;border:1px solid #ddd;white-space:pre-wrap}
+  pre .k,pre .s,pre .c,pre .n{color:#111}
+  .dec,.suite,.feature,.trace li,.limits li,figure{break-inside:avoid}
+  .showcase .phone{display:none}.showcase{padding-right:0}
+  a[href^="http"]::after{content:" (" attr(href) ")";font-size:9pt;font-weight:400}
+  .btn{background:none!important;color:#111!important;padding:0;min-height:0}
+}
+/* shared extras */
+.flow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:26px 0 8px;padding:0;list-style:none;counter-reset:t}
+.flow li{position:relative;background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;counter-increment:t}
+.flow li::before{content:counter(t);display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--tint);color:var(--ocean);font-weight:800;font-size:14px;margin-bottom:8px}
+.flow li:not(:last-child)::after{content:"";position:absolute;right:-12px;top:30px;width:12px;height:2px;background:var(--blob)}
+.flow b{display:block;font-size:15.5px;line-height:1.35;margin-bottom:4px}
+.flow span{font-size:14px;color:var(--mute);display:block;line-height:1.5}
+.flow li.alt{background:#fffaf6;border-style:dashed}
+@media(max-width:900px){.flow{grid-template-columns:1fr 1fr}.flow li::after{display:none}}
+@media(max-width:480px){.flow{grid-template-columns:1fr}}
+.example{margin-top:22px;background:#fff;border:1px solid var(--line);border-left:4px solid var(--ocean);border-radius:12px;padding:14px 18px;font-size:16px}
+.states{display:grid;grid-template-columns:auto auto 1fr;gap:10px 14px;align-items:center;margin:20px 0 6px;font-size:14.5px}
+.st{display:inline-flex;align-items:center;justify-content:center;padding:8px 14px;border-radius:999px;font-weight:700;white-space:nowrap;background:#fff;border:2px solid var(--c,var(--line));color:var(--c,var(--ink))}
+.arrow{color:var(--mute);font-weight:600;white-space:nowrap}
+.states .note{color:var(--mute);font-size:14px;line-height:1.45}
+@media(max-width:560px){.states{grid-template-columns:1fr;gap:6px}.states .st{justify-self:start}.states .arrow{padding-left:14px}.states .st:nth-child(3n){margin-bottom:10px}}
+.tall img{aspect-ratio:1200/1150;object-fit:cover;object-position:top}
+.stack{display:grid;gap:8px;margin:26px 0 0;padding:0;list-style:none;max-width:560px}
+.stack li{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:15px}
+.stack li b{flex:none;min-width:120px;font-size:14px}
+.stack li:not(:last-child){position:relative}
+.stack li:not(:last-child)::after{content:"↓";position:absolute;left:24px;bottom:-17px;color:var(--ocean);font-weight:800;font-size:14px;z-index:1}
+
+/* PocketWise extras */
+.formula{margin:26px 0 0;display:flex;flex-wrap:wrap;align-items:stretch;gap:10px;padding:0;list-style:none}
+.formula li{flex:1 1 170px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px 18px;position:relative}
+.formula li b{display:block;font-size:15.5px;margin-bottom:4px}
+.formula li span{display:block;font-size:14px;color:var(--mute);line-height:1.5}
+.formula li.op{flex:0 0 auto;display:grid;place-items:center;background:none;border:0;padding:0 2px;font-size:26px;font-weight:800;color:var(--ocean)}
+.formula li.res{background:var(--ocean);border-color:var(--ocean);color:#fff}
+.formula li.res span{color:#fbecef}
+.formula li.no{background:#fffaf6;border-style:dashed}
+@media(max-width:700px){.formula li.op{flex-basis:100%;padding:0;font-size:22px;line-height:1}}
+.suites.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:900px){.suites.four{grid-template-columns:1fr 1fr}}
+@media(max-width:480px){.suites.four{grid-template-columns:1fr}}
+.phones2{display:flex;gap:18px;justify-content:center;align-items:flex-start}
+.phones2 .zoom{flex:0 1 230px}
+.phones2 img{border-radius:22px;border:6px solid #1f2a44;box-shadow:var(--shadow, 0 18px 40px -18px rgba(23,35,64,.35));display:block;width:100%;height:auto}
+
+
+/* Unfinished Record extras */
+.f1{width:100%;border-collapse:collapse;margin-top:18px;font-size:15px;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.f1 th,.f1 td{padding:11px 14px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+.f1 th{font-size:13px;color:var(--mute);font-weight:700;background:#fdf8f9}
+.f1 td:first-child{font-weight:700;white-space:nowrap}
+.f1 tr:last-child td{border-bottom:0}
+.models{display:grid;gap:10px;margin:22px 0 0;padding:0;list-style:none}
+.models li{display:grid;grid-template-columns:38px 1fr;gap:12px;align-items:start;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.models li i{font-style:normal;font-weight:800;display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:var(--tint);color:var(--ocean)}
+.models li b{display:block}
+.models li span{color:var(--mute);font-size:15px}
+.models li.on{border-color:var(--ocean)}
+@media(max-width:420px){.stat b{font-size:34px}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5M11 18l-6-6 6-6"/></symbol>
+  <symbol id="i-ext" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
+  <symbol id="i-gh" viewBox="0 0 24 24"><path d="M9 19c-4 1.5-4-2-6-2.5M15 21v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12 12 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></symbol>
+  <symbol id="i-doc" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></symbol>
+</svg>
+<div class="progress" id="progress" aria-hidden="true"></div>
+
+<nav class="nav" aria-label="Case study">
+  <a class="logo" href="../"><i aria-hidden="true"></i>Ted Sá</a>
+  <div class="toc">
+    <a href="#problem">Problem</a><a href="#pipeline">Pipeline</a><a href="#versions">Versions</a><a href="#coverage">Coverage</a><a href="#ai">AI</a><a href="#next">What's next</a>
+  </div>
+  <a class="lang" id="lang" href="unfinished-record-fr.html" hreflang="fr" lang="fr" data-set="fr" aria-label="FR: voir cette page en français">FR</a>
+  <a class="btn sm" href="../#work"><svg class="i"><use href="#i-back"/></svg>All work</a>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <a class="crumb rv" href="../#work"><svg class="i"><use href="#i-back"/></svg>Portfolio · Selected work</a>
+    <div class="rv" style="--d:.05s"><span class="tag">Case study · Legal history archive</span></div>
+    <h1 class="rv" style="--d:.1s">Canada's Unfinished Record</h1>
+    <p class="lead rv" style="--d:.15s">A bilingual research archive of the laws that shaped rights, equality and accessibility in Canada, from Confederation to today. It shows what each law said, when it changed, and exactly where every fact came from.</p>
+    <div class="ctas rv" style="--d:.2s">
+      <a class="btn blue" href="https://unnotedme.github.io/unfinished-record/en/" target="_blank" rel="noopener"><svg class="i"><use href="#i-ext"/></svg>Visit the site</a>
+      <a class="btn lite" href="https://unnotedme.github.io/unfinished-record/en/methods/" target="_blank" rel="noopener"><svg class="i"><use href="#i-ext"/></svg>Methods and limits</a>
+    </div>
+    <ul class="meta rv" style="--d:.25s">
+      <li><b>Role</b><span>Data pipeline, database design, research tooling and website</span></li>
+      <li><b>Year</b><span>2026</span></li>
+      <li><b>Stack</b><span>Python, PostgreSQL 17, SQL, Docker, S3 storage, JavaScript</span></li>
+      <li><b>Status</b><span>Live; federal law collected in full, provinces next</span></li>
+    </ul>
+    <div class="showcase rv" style="--d:.3s">
+      <div class="frame"><div class="bar"><i></i><i></i><i></i><span>unnotedme.github.io/unfinished-record</span></div>
+        <img src="../img/ur/home.webp" width="1200" height="750" alt="The home page of Canada's Unfinished Record, with a timeline of enactments from 1867 to today" fetchpriority="high"></div>
+      <div class="phone"><img src="../img/ur/phone.webp" width="420" height="880" alt="Canada's Unfinished Record on a phone" loading="lazy"></div>
+    </div>
+    <div class="stats">
+      <div class="stat rv"><b data-n="4905">4,905</b><span>federal Acts, regulations and constitutional texts</span></div>
+      <div class="stat rv" style="--d:.08s"><b data-n="18120">18,120</b><span>dated versions, each traced to its original file</span></div>
+      <div class="stat rv" style="--d:.16s"><b data-n="28063">28,063</b><span>static pages in English and French, checked on every build</span></div>
+      <div class="stat rv" style="--d:.24s"><b data-n="0">0</b><span>cookies, trackers or required JavaScript</span></div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section id="problem">
+    <div class="wrap two">
+      <div class="rv">
+        <div class="kicker">The problem</div>
+        <h2>A right on paper is only part of the story.</h2>
+        <p class="lead">Canada's rights history is spread across thousands of laws, each amended many times, in two official languages, on government sites that show you today's text and little else.</p>
+        <p>The project's aim is to document progress and setbacks alike: protections that were won, laws that excluded people, amendments and repeals, and the gap between what a law promises and what happens. That only works if a researcher can trust each date and each version, and check it against the source.</p>
+      </div>
+      <div class="rv" style="--d:.1s">
+        <h3>Design principles</h3>
+        <div class="roles">
+          <div class="role"><b><span class="dot" style="background:var(--ocean)"></span>Traceable</b><span>Every fact leads back to an original file, kept unchanged and identified by its checksum</span></div>
+          <div class="role"><b><span class="dot" style="background:var(--terra)"></span>Bilingual</b><span>Every page exists in English and French, linked to each other</span></div>
+          <div class="role"><b><span class="dot" style="background:var(--gum)"></span>Honest numbers</b><span>Counts say what they leave out, and a missing record is reported as missing, never as evidence</span></div>
+          <div class="role"><b><span class="dot" style="background:var(--butter)"></span>Open to everyone</b><span>Works without JavaScript, aims for WCAG 2.2 AA, and every chart has a table</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="alt" id="pipeline">
+    <div class="wrap">
+      <div class="narrow rv" style="margin-left:0">
+        <div class="kicker">The data pipeline</div>
+        <h2>From government XML to a page you can cite.</h2>
+        <p class="lead">Three layers with different levels of trust: untouched originals, extracted text, and research-ready data in PostgreSQL. Any fact in the last layer can be traced back through the other two.</p>
+      </div>
+      <ol class="flow rv">
+        <li><b>Fetch</b><span>Connectors read Justice Canada's XML, its point-in-time archive since 2003, and the regulations</span></li>
+        <li><b>Keep the original</b><span>Each file is stored by its SHA-256 hash and never overwritten, in a versioned S3 bucket</span></li>
+        <li><b>Extract</b><span>Text and details are pulled out, and can be rebuilt from the originals without fetching again</span></li>
+        <li><b>Load</b><span>Every record and checksum is checked again, then loaded in one transaction: all or nothing</span></li>
+        <li class="alt"><b>Build</b><span>A static site is generated from the database and the stored files</span></li>
+      </ol>
+      <div class="decisions" style="margin-top:40px">
+        <article class="dec rv">
+          <div class="q">Safe to repeat</div>
+          <h3>Run it twice, get the same result</h3>
+          <p>Every step can run again without harm. Loading the same files twice changes nothing, and uploading never replaces a file that is already stored.</p>
+        </article>
+        <article class="dec rv" style="--d:.08s">
+          <div class="q">Sources change</div>
+          <h3>Originals are never edited</h3>
+          <p>Government files move, change or disappear. A changed source becomes a new snapshot, and the bucket's own versioning is a second guard. Deleting is only for legal or privacy reasons, and is logged.</p>
+        </article>
+        <article class="dec rv">
+          <div class="q">Recorded choices</div>
+          <h3>22 decision records</h3>
+          <p>Each design choice, from the storage layers to the website, is written up with its context and consequences, including the ones that were later replaced and why.</p>
+        </article>
+        <article class="dec rv" style="--d:.08s">
+          <div class="q">Reproducible</div>
+          <h3>One command per step</h3>
+          <p>Docker runs PostgreSQL with pgvector and the S3 storage locally, and a Makefile runs each step: migrate, ingest, load, upload, build the site.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="versions">
+    <div class="wrap two" style="align-items:start">
+      <div class="rv">
+        <div class="kicker">Versions over time</div>
+        <h2>What did the law say on a given day?</h2>
+        <p class="lead">Each version has two timelines: when it was in force, and when the project recorded it. That answers both “what did the law say on that date?” and “what did we believe about it back then?”</p>
+        <ul class="checks" style="margin-top:20px">
+          <li><span><b>Corrections never overwrite.</b> A fix adds a new row and closes the old one, so the history of corrections is research data too.</span></li>
+          <li><span><b>No overlaps.</b> A database constraint stops two current versions of one law from being in force at the same time.</span></li>
+          <li><span><b>Same words, same version.</b> A version is identified by a hash of the law's words only, so a file that changes its label but not its text is not counted as a new version.</span></li>
+          <li><span><b>Any order.</b> Versions can arrive in any order; each one is fitted into the law's timeline and the rest are renumbered.</span></li>
+          <li><span><b>Doubts go to a person.</b> Two texts with one start date, or one text with two, leave the timeline unchanged and are logged for review.</span></li>
+        </ul>
+      </div>
+      <figure class="rv" style="margin:0;--d:.1s">
+        <button class="zoom" type="button" data-cap="A law's page: dates, current version and where it came from"><span class="frame" style="display:block"><span class="bar"><i></i><i></i><i></i><span>Accessible Canada Act</span></span><img src="../img/ur/act.webp" width="960" height="1200" alt="The Accessible Canada Act page: categories, citation, dates, current version 3 of 3, and a photo with its source" loading="lazy"></span></button>
+        <figcaption class="codecap">Each law's page gives its version history at a glance, quotes its own purpose section, and links to the official text.</figcaption>
+      </figure>
+    </div>
+    <div class="wrap">
+      <p class="example rv" style="margin-top:36px"><b>Why the source's own dates weren't enough:</b> the government's “point in time” date sometimes changes when the text doesn't, and has even moved backwards. The Canadian Human Rights Act file said 2023-06-22 in August 2023 and 2021-08-31 in February 2024, for the same text. Every version older than 2003 is dated 2002-12-31, so the archive stores that as “on or before”, not as a real start date.</p>
+      <p class="example rv"><b>A built-in cross-check:</b> the English and French timelines are built separately. In the pilot they agreed everywhere except four dates, each one an amendment that changed only the English text.</p>
+    </div>
+  </section>
+
+  <section class="alt" id="site">
+    <div class="wrap two" style="align-items:center">
+      <figure class="rv" style="margin:0">
+        <button class="zoom" type="button" data-cap="The timeline, with filters that also work without JavaScript"><span class="frame" style="display:block"><span class="bar"><i></i><i></i><i></i><span>Timeline</span></span><img src="../img/ur/timeline.webp" width="1200" height="1000" alt="The timeline page: a bar chart of entries per decade coloured by category, filters, and entries starting with the British North America Act, 1867" loading="lazy"></span></button>
+      </figure>
+      <div class="rv" style="--d:.1s">
+        <div class="kicker">The website</div>
+        <h2>Static, so it can last.</h2>
+        <p class="lead">The site is generated from the database: no server to secure or keep running, so it can be hosted anywhere and rebuilt after every load.</p>
+        <ol class="stack" style="margin-top:20px">
+          <li><b>Law text from the stored files</b><span>Each text page says it is unofficial and links to the official version</span></li>
+          <li><b>A timeline back to 1867</b><span>Acts, historical laws, constitutional texts and court decisions, filterable by decade, category and kind</span></li>
+          <li><b>Cite this page</b><span>Every record has a ready-made citation and a link to report an error</span></li>
+          <li><b>Checked on every build</b><span>Links, anchors, one heading per page, language, titles and chart alternatives</span></li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section id="coverage">
+    <div class="wrap two" style="align-items:start">
+      <div class="rv">
+        <div class="kicker">Coverage</div>
+        <h2>Showing what's missing, too.</h2>
+        <p class="lead">Federal law is collected in full. Many provincial and municipal sources can't be copied, but leaving them out would make it look as if nothing existed there.</p>
+        <p>So each source records how it may be used, and a law can be listed by its title, citation and official link even when its text stays on the official site. A law's legal status and what the project may reproduce are kept as separate fields.</p>
+        <ul class="models" aria-label="Five access models">
+          <li class="on"><i>A</i><div><b>Full text held</b><span>Text, versions and details (federal law)</span></div></li>
+          <li><i>B</i><div><b>Through an authorized interface</b><span>Only the fields an official API allows</span></div></li>
+          <li><i>C</i><div><b>Details only</b><span>Title, dates, identifiers and official link</span></div></li>
+          <li class="on"><i>D</i><div><b>Link only</b><span>Where every province and territory starts, until its terms are read</span></div></li>
+          <li><i>E</i><div><b>Archive or on request</b><span>Where the record is kept and how to ask for it</span></div></li>
+        </ul>
+        <p class="example" style="margin-top:22px"><b>Respecting the terms:</b> 7,168 federal bills since 1994 are loaded into the database, but the source's terms don't allow republishing them, so the public build leaves them out and fails its checks if any slip in.</p>
+      </div>
+      <figure class="rv" style="margin:0;--d:.1s">
+        <button class="zoom" type="button" data-cap="Every province and territory has a page, even where little is collected yet"><span class="frame" style="display:block"><span class="bar"><i></i><i></i><i></i><span>Jurisdictions</span></span><img src="../img/ur/jurisdictions.webp" width="850" height="1150" alt="The jurisdictions page: a map of Canada coloured by what is listed in each province and territory, and a table of how each source is used" loading="lazy"></span></button>
+      </figure>
+    </div>
+  </section>
+
+  <section class="alt" id="ai">
+    <div class="wrap two" style="align-items:start">
+      <div class="rv">
+        <div class="kicker">AI, with sources</div>
+        <h2>A research assistant, not an authority.</h2>
+        <p class="lead">A wrong statement about rights history can mislead researchers. So AI may help, but every AI statement has to be sourced and correctable.</p>
+        <p>The 14 topic categories, from disability rights to language rights, were suggested with AI help for all 898 consolidated Acts, from each Act's title and purpose. Only categories a person approved are published, and regulations inherit their Act's categories, marked as inherited.</p>
+        <ul class="checks" style="margin-top:18px">
+          <li><span><b>Grounded.</b> Each statement links to the record, version and section it relies on, or it isn't published.</span></li>
+          <li><span><b>Kept apart.</b> What the law says, what a court decided and what happened afterward are never mixed.</span></li>
+          <li><span><b>Never “verified”.</b> Only a named person can mark a record verified; the database enforces it.</span></li>
+          <li><span><b>Indigenous data.</b> Content about Indigenous peoples follows the CARE principles and is reviewed by a person first.</span></li>
+        </ul>
+      </div>
+      <figure class="rv" style="margin:0;--d:.1s">
+        <button class="zoom" type="button" data-cap="Four questions, and no single score"><span class="frame" style="display:block"><span class="bar"><i></i><i></i><i></i><span>Progress and gaps</span></span><img src="../img/ur/implementation.webp" width="900" height="1020" alt="The implementation and enforcement page: four questions kept apart (recognition, legal obligations, implementation, documented outcomes) and a worked example of the Accessible Canada Act with section links" loading="lazy"></span></button>
+        <figcaption class="codecap">“Progress and gaps” keeps four questions apart, from recognition to documented outcomes, and every point links to the section it comes from. There is deliberately no overall score.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section id="quality">
+    <div class="wrap">
+      <div class="narrow rv" style="margin-left:0">
+        <div class="kicker">Testing</div>
+        <h2>Checked at every layer.</h2>
+        <p class="lead">The connectors, the database rules and the finished site each have their own checks.</p>
+      </div>
+      <div class="suites">
+        <div class="suite rv" style="--c:var(--ocean)"><b>157</b><h3>Python tests</h3><p>Connectors, extraction, the loader, version dating and the site builder</p></div>
+        <div class="suite rv" style="--c:var(--blue);--d:.06s"><b>102</b><h3>SQL assertions</h3><p>The schema is applied to a throwaway PostgreSQL container and its rules are tested directly</p></div>
+        <div class="suite rv" style="--c:var(--terra);--d:.12s"><b>28k</b><h3>Pages checked per build</h3><p>Broken links, anchors, headings, language, titles, chart alternatives and the bills marker</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="alt" id="next">
+    <div class="narrow">
+      <div class="rv">
+        <div class="kicker">Known limits and what's next</div>
+        <h2>Not yet a complete history.</h2>
+        <p class="lead">The site says so on its own pages. What it can't answer yet:</p>
+      </div>
+      <ul class="limits rv">
+        <li><b>Federal only, for now</b><span>Provinces and territories are listed by link. Reading British Columbia's licences is the first step towards collecting more.</span></li>
+        <li><b>History before 2003</b><span>Electronic versions start in 2003, so earlier versions and many historical laws are still missing or start “on or before”.</span></li>
+        <li><b>Search across texts</b><span>A static site can't search 4,905 full texts well. A small API with hybrid keyword and vector search (pgvector is already in the database) is the planned next step.</span></li>
+        <li><b>Outcomes, not only laws</b><span>Reports, court decisions and other evidence of how laws worked in practice are mostly not in the collection yet.</span></li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<section class="end">
+  <div class="wrap">
+    <h2 class="rv">Explore the record.</h2>
+    <p class="rv">Free, bilingual, with no cookies or tracking, and its writing is shared under CC BY 4.0.</p>
+    <div class="ctas rv">
+      <a class="btn" href="https://unnotedme.github.io/unfinished-record/en/" target="_blank" rel="noopener"><svg class="i"><use href="#i-ext"/></svg>Visit the site</a>
+      <a class="btn ghost" href="campuscore.html"><svg class="i"><use href="#i-doc"/></svg>Next: CampusCore case study</a>
+      <a class="btn ghost" href="../#work"><svg class="i"><use href="#i-back"/></svg>Back to portfolio</a>
+    </div>
+  </div>
+</section>
+<footer><div class="wrap"><span>© 2026 Ted Sá</span><a href="../">unnotedme.github.io/portfolio</a></div></footer>
+
+<dialog class="lb" id="lb" aria-label="Screenshot">
+  <form method="dialog"><button type="submit" aria-label="Close">×</button></form>
+  <img id="lbImg" alt="">
+  <p id="lbCap"></p>
+</dialog>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* reveal */
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), {threshold:.1});
+document.querySelectorAll('.rv').forEach(el => el.closest('.hero') && !el.closest('.stats') ? setTimeout(() => el.classList.add('in'), 60) : io.observe(el));
+
+/* count up */
+const cio = new IntersectionObserver(es => es.forEach(e => {
+  if (!e.isIntersecting) return; cio.unobserve(e.target);
+  const el = e.target, n = +el.dataset.n; if (still || !n) return;
+  const t0 = performance.now();
+  const step = t => { const k = Math.min((t - t0) / 1100, 1); el.textContent = Math.round(n * (1 - (1 - k) ** 3)).toLocaleString(document.documentElement.lang === 'fr' ? 'fr-CA' : 'en-CA'); if (k < 1) requestAnimationFrame(step); };
+  el.textContent = 0; requestAnimationFrame(step);
+}), {threshold:.6});
+document.querySelectorAll('[data-n]').forEach(el => cio.observe(el));
+
+/* reading progress + current section */
+const bar = $('#progress'), links = [...document.querySelectorAll('.toc a')];
+const secs = links.map(a => document.querySelector(a.getAttribute('href')));
+let tick = false;
+const onScroll = () => {
+  tick = false;
+  const h = document.documentElement.scrollHeight - innerHeight;
+  bar.style.transform = `scaleX(${h > 0 ? scrollY / h : 0})`;
+  let cur = -1; secs.forEach((s, i) => { if (s && s.getBoundingClientRect().top < innerHeight * .35) cur = i; });
+  links.forEach((a, i) => a.classList.toggle('on', i === cur));
+};
+addEventListener('scroll', () => { if (!tick) { tick = true; requestAnimationFrame(onScroll); } }, {passive:true});
+onScroll();
+
+/* language switch: remember the choice for the whole site */
+$('#lang').addEventListener('click', e => { try { localStorage.setItem('ts-lang', e.currentTarget.dataset.set); } catch (err) {} e.currentTarget.href += location.hash; });
+
+/* screenshot lightbox */
+const lb = $('#lb'), lbImg = $('#lbImg'), lbCap = $('#lbCap');
+document.querySelectorAll('button.zoom').forEach(b => b.addEventListener('click', () => {
+  const img = b.querySelector('img');
+  lbImg.src = img.src; lbImg.alt = img.alt; lbCap.textContent = b.dataset.cap || '';
+  lb.showModal();
+}));
+lb.addEventListener('click', e => { if (e.target === lb) lb.close(); });
+}
+</script>
+</body>
+</html>
