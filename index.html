@@ -262,7 +262,7 @@ footer button{color:#e3e0ff;text-decoration:underline dotted;text-underline-offs
 @media print{
   @page{margin:16mm 14mm}
   html,body{background:#fff!important;color:#111;font-size:11.5pt;overflow:visible}
-  .nav,.ribbon,.lamp,.bg,.egg,.toast,.orb,.conf,.contact svg.top,#hint,.hero .ctas,.phone,.head .btn,.plinks .btn.lite{display:none!important}
+  .nav,.ribbon,.lamp,.bg,.egg,.toast,.orb,.conf,.contact svg.top,#hint,.hero .ctas,.phone,.head .btn,.plinks .btn.lite:not(.cs){display:none!important}
   .rv{opacity:1!important;transform:none!important;transition:none!important}
   *{animation:none!important;box-shadow:none!important}
   .hero{height:auto;background:none!important;display:block;padding:0}
@@ -475,7 +475,7 @@ const projects = [
   {n:'CampusCore', yr:'Student information system', tint:'#dcefff', blob:'#9fd2ff', acc:'#2f5bd8', img:'img/campuscore.webp', phone:'img/campuscore-phone.webp', url:'unnotedme.github.io/campuscore',
    d:'A student information system inspired by PeopleSoft Campus Solutions, covering everything from registration to transcripts.',
    pts:['Enrollment with waitlists, business rules, holds and degree audits','Real-time chat and updates over WebSockets, PDF transcripts, English and Spanish','An AI assistant built on the Claude API with tool use and streaming'],
-   t:['Java 21','Spring Boot','PostgreSQL','React + TypeScript','Docker','Playwright'], live:'https://unnotedme.github.io/campuscore/', label:'Project page', repo:'campuscore', fr:{"yr": "Système d’information étudiant", "d": "Un système d’information étudiant inspiré de PeopleSoft Campus Solutions, de l’inscription jusqu’aux relevés de notes.", "pts": ["Inscription avec listes d’attente, règles d’affaires, blocages et audits de diplôme", "Clavardage et mises à jour en temps réel par WebSockets, relevés en PDF, en anglais et en espagnol", "Un assistant IA bâti sur l’API Claude, avec appels d’outils et diffusion en continu"], "label": "Page du projet"}},
+   t:['Java 21','Spring Boot','PostgreSQL','React + TypeScript','Docker','Playwright'], live:'https://unnotedme.github.io/campuscore/', label:'Project page', repo:'campuscore', cs:'work/campuscore.html', fr:{"yr": "Système d’information étudiant", "d": "Un système d’information étudiant inspiré de PeopleSoft Campus Solutions, de l’inscription jusqu’aux relevés de notes.", "pts": ["Inscription avec listes d’attente, règles d’affaires, blocages et audits de diplôme", "Clavardage et mises à jour en temps réel par WebSockets, relevés en PDF, en anglais et en espagnol", "Un assistant IA bâti sur l’API Claude, avec appels d’outils et diffusion en continu"], "label": "Page du projet"}},
   {n:'DocuCore', yr:'Document management', tint:'#fde6d8', blob:'#ffc4a3', acc:'#b8532b', img:'img/docucore.webp', url:'unnotedme.github.io/docucore',
    d:'Document management for student services, inspired by OnBase. Upload a file and DocuCore routes it to the right office.',
    pts:['Automatic classification and routing to the department that handles each type','Approval workflows with version history, audit trail and role-based access','Accessible to WCAG 2.2 AA, with light and dark themes'],
@@ -531,8 +531,8 @@ const FR = {
   'egg.h':'Vous avez trouvé le carnet de croquis','egg.p':'Le code, c’est mon travail de jour, mais je fais aussi du design : illustration, mise en page et expériences visuelles. Tout est sur Behance.','egg.open':'Ouvrir mon Behance','egg.back':'Retour au code'
 };
 const UI = {
-  en:{code:'Code', shot:'Screenshot of', phone:'on a phone', toLh:'Following the light to the sketchbook…', hints:['Look at the headland at the top of the page.','Click the light on the lighthouse. Or just type "behance".'], btn:'FR', btnLabel:'FR: voir le site en français', btnLang:'fr'},
-  fr:{code:'Code', shot:'Capture d’écran de', phone:'sur un téléphone', toLh:'En route vers le carnet de croquis…', hints:['Regardez le cap en haut de la page.','Cliquez sur la lumière du phare. Ou tapez simplement « behance ».'], btn:'EN', btnLabel:'EN: view the site in English', btnLang:'en'}
+  en:{code:'Code', cs:'Case study', shot:'Screenshot of', phone:'on a phone', toLh:'Following the light to the sketchbook…', hints:['Look at the headland at the top of the page.','Click the light on the lighthouse. Or just type "behance".'], btn:'FR', btnLabel:'FR: voir le site en français', btnLang:'fr'},
+  fr:{code:'Code', cs:'Étude de cas (en anglais)', shot:'Capture d’écran de', phone:'sur un téléphone', toLh:'En route vers le carnet de croquis…', hints:['Regardez le cap en haut de la page.','Cliquez sur la lumière du phare. Ou tapez simplement « behance ».'], btn:'EN', btnLabel:'EN: view the site in English', btnLang:'en'}
 };
 const TAGS_FR = {'Data analysis':'Analyse de données','IT support':'Soutien informatique','Troubleshooting':'Dépannage','Account access':'Accès aux comptes','Networking':'Réseautique'};
 const tr = (w, l) => l === 'fr' ? (TAGS_FR[w] || w) : w;
@@ -560,6 +560,7 @@ const renderDynamic = (seen) => {
       <div class="plinks">
         <a class="btn sm" href="${esc(p.live)}" target="_blank" rel="noopener"><svg class="i"><use href="#i-ext"/></svg>${esc(pick(p, 'label'))}</a>
         <a class="btn sm lite" href="https://github.com/unnotedme/${esc(p.repo)}" target="_blank" rel="noopener"><svg class="i"><use href="#i-gh"/></svg>${u.code}</a>
+        ${p.cs ? `<a class="btn sm lite cs" href="${esc(p.cs)}"><svg class="i"><use href="#i-doc"/></svg>${u.cs}</a>` : ''}
       </div>
     </div>
     <div class="shot">

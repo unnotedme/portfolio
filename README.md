@@ -15,6 +15,8 @@ My personal portfolio: a single-page site that shows my work as a software devel
 - **Experience:** my tech roles at Buchanan Technologies, NSCC, Koii Network, Resulta and Itaú.
 - **Contact:** email, LinkedIn, GitHub and a résumé download (PDF).
 
+**Case study:** [CampusCore](https://unnotedme.github.io/portfolio/work/campuscore.html) walks through the requirements, database design, business rules, features and testing.
+
 There is also a small easter egg for the curious. Hint: follow the light.
 
 ![The projects section: CampusCore shown with a browser screenshot and a phone screenshot next to its description and tech stack](docs/screenshot-projects.jpg)
