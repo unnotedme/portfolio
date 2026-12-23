@@ -18,9 +18,15 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Ted Sá, software developer, over an illustrated beach with a lighthouse">
 <meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://unnotedme.github.io/portfolio/">
+<link rel="alternate" hreflang="en" href="https://unnotedme.github.io/portfolio/">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Person", "name": "Ted Sá", "url": "https://unnotedme.github.io/portfolio/", "image": "https://unnotedme.github.io/portfolio/img/og.jpg", "jobTitle": "Software Developer", "description": "Software developer and database administrator: full-stack apps in Java, Python, SQL and React.", "address": {"@type": "PostalAddress", "addressLocality": "Charlottetown", "addressRegion": "PE", "addressCountry": "CA"}, "alumniOf": {"@type": "CollegeOrUniversity", "name": "Nova Scotia Community College"}, "knowsLanguage": ["pt", "en", "es", "fr", "de"], "knowsAbout": ["Java", "Python", "SQL", "PostgreSQL", "React", "Spring Boot", "FastAPI", "Database administration", "IT support"], "sameAs": ["https://github.com/unnotedme", "https://www.linkedin.com/in/unnotedme/", "https://www.behance.net/unnotedme"]}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,500&display=swap" rel="stylesheet">
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,500&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,500&display=swap"></noscript>
+<link rel="preload" as="image" href="img/beach.webp" type="image/webp" fetchpriority="high">
 <style>
 :root{
   color-scheme:light;
@@ -66,7 +72,7 @@ h2{font-size:clamp(34px,5vw,52px)}
 @media(max-width:820px){.nav .links{display:none}.nav .lang{margin-left:auto}}
 
 /* hero */
-.hero{position:relative;height:max(640px,94vh);overflow:hidden;background:#f3dfb8 url(img/beach.jpg) center/cover;display:flex;flex-direction:column;justify-content:flex-end}
+.hero{position:relative;height:max(640px,94vh);overflow:hidden;background:#f3dfb8 url(img/beach.webp) center/cover;display:flex;flex-direction:column;justify-content:flex-end}
 .bg{position:absolute;inset:0;overflow:hidden}
 .bg img{width:100%;height:100%;object-fit:cover;object-position:50% 50%}
 .hero::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,rgba(255,251,242,.92) 0%,rgba(255,251,242,.78) 32%,rgba(255,251,242,0) 62%)}
@@ -171,7 +177,8 @@ section{padding:clamp(80px,11vw,130px) 0}
 .exp .side{position:sticky;top:110px;align-self:start}
 .tl{position:relative;list-style:none;margin:0;padding:0 0 0 34px}
 .tl::before{content:"";position:absolute;left:9px;top:8px;bottom:8px;width:3px;border-radius:3px;background:#d6e8f7}
-.tl .prog{position:absolute;left:9px;top:8px;width:3px;border-radius:3px;background:linear-gradient(var(--sky),var(--ocean),var(--jac));height:0}
+.tlw{position:relative}
+.tlw .prog{position:absolute;left:9px;top:8px;width:3px;border-radius:3px;background:linear-gradient(var(--sky),var(--ocean),var(--jac));height:0}
 .job{position:relative;background:#fff;border-radius:var(--r);padding:22px 24px;margin-bottom:16px;box-shadow:0 10px 30px -18px rgba(28,42,72,.25);transition:transform .35s var(--ease),opacity .8s var(--ease)}
 .job:hover{transform:translateX(6px)}
 .job::before{content:"";position:absolute;left:-32px;top:28px;width:17px;height:17px;border-radius:50%;background:#fff;border:4px solid var(--c)}
@@ -250,6 +257,50 @@ footer button{color:#e3e0ff;text-decoration:underline dotted;text-underline-offs
   *,*::before,*::after{animation:none!important;transition:none!important}
   .rv{opacity:1;transform:none}
 }
+
+/* print */
+@media print{
+  @page{margin:16mm 14mm}
+  html,body{background:#fff!important;color:#111;font-size:11.5pt;overflow:visible}
+  .nav,.ribbon,.lamp,.bg,.egg,.toast,.orb,.conf,.contact svg.top,#hint,.hero .ctas,.phone,.head .btn,.plinks .btn.lite{display:none!important}
+  .rv{opacity:1!important;transform:none!important;transition:none!important}
+  *{animation:none!important;box-shadow:none!important}
+  .hero{height:auto;background:none!important;display:block;padding:0}
+  .hero::before{display:none}
+  .hero .txt{padding:0 0 10mm}
+  .hero h1{font-size:28pt;max-width:none}
+  .rot{display:inline}.rot span{display:none}.rot span:first-child{display:inline;opacity:1;transform:none}
+  section,.contact{padding:8mm 0!important}
+  .wrap{width:100%}
+  h2{font-size:20pt}
+  .proj{break-inside:avoid;background:none!important;border:1px solid #ddd;padding:6mm!important;margin-bottom:6mm;grid-template-columns:1.2fr 1fr!important}
+  .proj .shot{transform:none!important}.frame{transform:none!important}
+  .sk,.job,.card,.stat{break-inside:avoid;background:#fff!important;border:1px solid #ddd}
+  .contact{background:none!important;color:#111!important;text-align:left}
+  .contact h2,.contact p{color:#111!important}
+  .contact .btn{background:none!important;color:#111!important;border:0;padding:0;min-height:0}
+  .contact a[href^="http"]::after{content:" (" attr(href) ")";font-weight:400;font-size:10pt}
+  .plinks a[href^="http"]::after{content:" " attr(href);font-weight:400;font-size:9.5pt}
+  .plinks .btn{background:none!important;color:#111!important;padding:0;min-height:0}
+  footer{display:none}
+  #work,#experience,details{background:none!important}
+  .proj::before,.stat::after{display:none!important}
+  .proj,.proj.flip{grid-template-columns:1.5fr 1fr!important;gap:6mm!important;border-radius:4mm;padding:5mm!important}
+  .proj.flip .info{order:0}
+  .proj h3{font-size:17pt}.proj p,.proj ul{font-size:10.5pt}.proj ul{gap:3px}
+  .chips{display:none}
+  .plinks .btn{white-space:nowrap;font-size:10.5pt}
+  .stats{grid-template-columns:repeat(4,1fr);gap:4mm}
+  .stat{background:none!important;color:#111!important;border:1px solid #ddd;padding:4mm}
+  .stat b{font-size:0}.stat b::after{content:attr(data-n);font-size:22pt}
+  .about{grid-template-columns:1fr!important}
+  .contact{break-inside:avoid}
+  .contact,.contact .wrap,.contact .ctas{text-align:left;justify-content:flex-start}
+  .contact h2{margin:0 0 4mm;font-size:20pt;max-width:none}
+  .contact p{margin:0 0 4mm}
+  .contact .mail{color:#111!important;margin-top:3mm}
+  .contact .btn.ghost{border:0;color:#111!important}
+}
 </style>
 </head>
 <body>
@@ -277,13 +328,13 @@ footer button{color:#e3e0ff;text-decoration:underline dotted;text-underline-offs
   <div class="links">
     <a href="#about" data-i18n="nav.about">About</a><a href="#work" data-i18n="nav.work">Work</a><a href="#skills" data-i18n="nav.skills">Skills</a><a href="#experience" data-i18n="nav.exp">Experience</a>
   </div>
-  <button class="lang" id="lang" type="button" lang="fr" aria-label="Voir le site en français">FR</button>
+  <button class="lang" id="lang" type="button" lang="fr" aria-label="FR: voir le site en français">FR</button>
   <a class="btn sm" href="#contact" data-i18n="nav.talk">Let's talk</a>
 </nav>
 
 <header class="hero" id="top">
   <div class="bg" id="bg">
-    <img id="bgimg" src="img/beach.jpg" alt="" width="1344" height="756" fetchpriority="high">
+    <img id="bgimg" src="img/beach.webp" alt="" width="1344" height="756" fetchpriority="high">
   </div>
   <a id="lh" class="lamp" href="https://www.behance.net/unnotedme" target="_blank" rel="noopener" aria-label="Lighthouse light: open Ted's Behance" data-i18n-aria="lh.aria">
     <span class="halo" aria-hidden="true"></span><span class="tip" data-i18n="lh.tip">Follow the light</span>
@@ -346,7 +397,7 @@ footer button{color:#e3e0ff;text-decoration:underline dotted;text-underline-offs
         <p class="lead" style="margin-top:16px" data-i18n="exp.p">From banking systems to research data to the help desk: five tech roles since 2021.</p>
       </div>
       <div>
-        <ol class="tl" id="tl"><span class="prog" id="prog"></span></ol>
+        <div class="tlw"><span class="prog" id="prog" aria-hidden="true"></span><ol class="tl" id="tl"></ol></div>
         <details class="rv">
           <summary><svg class="i"><use href="#i-chev"/></svg><span data-i18n="exp.sum">Beyond tech: service, hospitality and education</span></summary>
           <p data-i18n="exp.more">Alongside tech I've worked in retail, bookselling, cafés, restaurants, events and early childhood education. These jobs taught me to stay calm under pressure, juggle many things at once, and explain things kindly to people from every background. That's a big reason I enjoy support work.</p>
@@ -421,19 +472,19 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>'
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const projects = [
-  {n:'CampusCore', yr:'Student information system', tint:'#dcefff', blob:'#9fd2ff', acc:'#2f5bd8', img:'img/campuscore.jpg', phone:'img/campuscore-phone.jpg', url:'unnotedme.github.io/campuscore',
+  {n:'CampusCore', yr:'Student information system', tint:'#dcefff', blob:'#9fd2ff', acc:'#2f5bd8', img:'img/campuscore.webp', phone:'img/campuscore-phone.webp', url:'unnotedme.github.io/campuscore',
    d:'A student information system inspired by PeopleSoft Campus Solutions, covering everything from registration to transcripts.',
    pts:['Enrollment with waitlists, business rules, holds and degree audits','Real-time chat and updates over WebSockets, PDF transcripts, English and Spanish','An AI assistant built on the Claude API with tool use and streaming'],
    t:['Java 21','Spring Boot','PostgreSQL','React + TypeScript','Docker','Playwright'], live:'https://unnotedme.github.io/campuscore/', label:'Project page', repo:'campuscore', fr:{"yr": "Système d’information étudiant", "d": "Un système d’information étudiant inspiré de PeopleSoft Campus Solutions, de l’inscription jusqu’aux relevés de notes.", "pts": ["Inscription avec listes d’attente, règles d’affaires, blocages et audits de diplôme", "Clavardage et mises à jour en temps réel par WebSockets, relevés en PDF, en anglais et en espagnol", "Un assistant IA bâti sur l’API Claude, avec appels d’outils et diffusion en continu"], "label": "Page du projet"}},
-  {n:'DocuCore', yr:'Document management', tint:'#fde6d8', blob:'#ffc4a3', acc:'#b8532b', img:'img/docucore.jpg', url:'unnotedme.github.io/docucore',
+  {n:'DocuCore', yr:'Document management', tint:'#fde6d8', blob:'#ffc4a3', acc:'#b8532b', img:'img/docucore.webp', url:'unnotedme.github.io/docucore',
    d:'Document management for student services, inspired by OnBase. Upload a file and DocuCore routes it to the right office.',
    pts:['Automatic classification and routing to the department that handles each type','Approval workflows with version history, audit trail and role-based access','Accessible to WCAG 2.2 AA, with light and dark themes'],
    t:['Python','FastAPI','SQLAlchemy','PostgreSQL','React 19'], live:'https://unnotedme.github.io/docucore/', label:'Live demo', repo:'docucore', fr:{"yr": "Gestion documentaire", "d": "Gestion documentaire pour les services aux étudiants, inspirée d’OnBase. Téléversez un fichier et DocuCore l’achemine au bon bureau.", "pts": ["Classement et acheminement automatiques vers le service qui traite chaque type", "Flux d’approbation avec historique des versions, piste d’audit et accès selon le rôle", "Accessible selon WCAG 2.2 AA, avec thèmes clair et sombre"], "label": "Démo en ligne"}},
-  {n:'Pocketwise', yr:'Budgeting app', tint:'#dff2e6', blob:'#a6dcb9', acc:'#2f7d55', img:'img/pocketwise.jpg', phone:'img/pocketwise-phone.jpg', url:'unnotedme.github.io/pocketwise',
+  {n:'Pocketwise', yr:'Budgeting app', tint:'#dff2e6', blob:'#a6dcb9', acc:'#2f7d55', img:'img/pocketwise.webp', phone:'img/pocketwise-phone.webp', url:'unnotedme.github.io/pocketwise',
    d:'A calm budgeting app for Canadian individuals and households: how much you have, what is due next, and what you can safely spend.',
    pts:['Accounts, bills, budgets, savings goals and shared households','Web app in Next.js and phone apps in Expo, on one Spring Boot API','Reminders, reports, and Google and Apple sign-in'],
    t:['Java','Spring Boot','Next.js','Expo','React Native'], live:'https://unnotedme.github.io/pocketwise/', label:'Product tour', repo:'pocketwise', fr:{"yr": "Appli de budget", "d": "Une appli de budget apaisante pour les particuliers et les ménages canadiens : ce que vous avez, ce qui est dû bientôt et ce que vous pouvez dépenser sans risque.", "pts": ["Comptes, factures, budgets, objectifs d’épargne et ménages partagés", "Appli web en Next.js et applis mobiles en Expo, sur une seule API Spring Boot", "Rappels, rapports et connexion avec Google et Apple"], "label": "Visite du produit"}},
-  {n:'Communication Copilot', yr:'AI message decoder', tint:'#ece5fa', blob:'#cdb9f5', acc:'#6a48c2', img:'img/comm-copilot.jpg', url:'comm-copilot.web.app',
+  {n:'Communication Copilot', yr:'AI message decoder', tint:'#ece5fa', blob:'#cdb9f5', acc:'#6a48c2', img:'img/comm-copilot.webp', url:'comm-copilot.web.app',
    d:'An autism-friendly tool that explains what a message really means, how it is likely to come across, and how to reply.',
    pts:['Literal meaning, tone and a suggested reply for any message','Built with Gemini and scikit-learn','Runs on Google Cloud Run with Firestore'],
    t:['Python','Gemini','scikit-learn','Firestore','Cloud Run'], live:'https://comm-copilot.web.app/', label:'Try it', repo:'comm-copilot', fr:{"yr": "Décodeur de messages par IA", "d": "Un outil adapté aux personnes autistes qui explique ce qu’un message veut vraiment dire, comment il risque d’être perçu et comment y répondre.", "pts": ["Sens littéral, ton et réponse suggérée pour n’importe quel message", "Conçu avec Gemini et scikit-learn", "Hébergé sur Google Cloud Run avec Firestore"], "label": "Essayer"}}
@@ -480,8 +531,8 @@ const FR = {
   'egg.h':'Vous avez trouvé le carnet de croquis','egg.p':'Le code, c’est mon travail de jour, mais je fais aussi du design : illustration, mise en page et expériences visuelles. Tout est sur Behance.','egg.open':'Ouvrir mon Behance','egg.back':'Retour au code'
 };
 const UI = {
-  en:{code:'Code', shot:'Screenshot of', phone:'on a phone', toLh:'Following the light to the sketchbook…', hints:['Look at the headland at the top of the page.','Click the light on the lighthouse. Or just type "behance".'], btn:'FR', btnLabel:'Voir le site en français', btnLang:'fr'},
-  fr:{code:'Code', shot:'Capture d’écran de', phone:'sur un téléphone', toLh:'En route vers le carnet de croquis…', hints:['Regardez le cap en haut de la page.','Cliquez sur la lumière du phare. Ou tapez simplement « behance ».'], btn:'EN', btnLabel:'View the site in English', btnLang:'en'}
+  en:{code:'Code', shot:'Screenshot of', phone:'on a phone', toLh:'Following the light to the sketchbook…', hints:['Look at the headland at the top of the page.','Click the light on the lighthouse. Or just type "behance".'], btn:'FR', btnLabel:'FR: voir le site en français', btnLang:'fr'},
+  fr:{code:'Code', shot:'Capture d’écran de', phone:'sur un téléphone', toLh:'En route vers le carnet de croquis…', hints:['Regardez le cap en haut de la page.','Cliquez sur la lumière du phare. Ou tapez simplement « behance ».'], btn:'EN', btnLabel:'EN: view the site in English', btnLang:'en'}
 };
 const TAGS_FR = {'Data analysis':'Analyse de données','IT support':'Soutien informatique','Troubleshooting':'Dépannage','Account access':'Accès aux comptes','Networking':'Réseautique'};
 const tr = (w, l) => l === 'fr' ? (TAGS_FR[w] || w) : w;
@@ -513,8 +564,8 @@ const renderDynamic = (seen) => {
     </div>
     <div class="shot">
       <div class="frame"><div class="bar"><i></i><i></i><i></i><span>${esc(p.url)}</span></div>
-        <img src="${esc(p.img)}" alt="${esc(u.shot)} ${esc(p.n)}" loading="lazy" width="1400" height="875"></div>
-      ${p.phone ? `<div class="phone"><img src="${esc(p.phone)}" alt="${esc(p.n)} ${esc(u.phone)}" loading="lazy" width="660" height="1400"></div>` : ''}
+        <img src="${esc(p.img)}" alt="${esc(u.shot)} ${esc(p.n)}" loading="lazy" decoding="async" width="1100" height="688"></div>
+      ${p.phone ? `<div class="phone"><img src="${esc(p.phone)}" alt="${esc(p.n)} ${esc(u.phone)}" loading="lazy" decoding="async" width="420" height="880"></div>` : ''}
     </div>
   </article>`).join('');
 
@@ -651,6 +702,10 @@ const fitLamp = () => {
   lamp.style.setProperty('--hs', Math.max(30, 56 * sc) + 'px');
 };
 fitLamp(); addEventListener('resize', fitLamp);
+addEventListener('beforeprint', () => {
+  document.querySelectorAll('details').forEach(d => d.open = true);
+  document.querySelectorAll('[data-n]').forEach(el => el.textContent = el.dataset.n);
+});
 $('#lh').addEventListener('click', () => toast(UI[lang].toLh));
 let hi = 0;
 $('#hint').addEventListener('click', () => { const h = UI[lang].hints; toast(h[Math.min(hi, h.length - 1)]); hi++; });

@@ -27,6 +27,7 @@ There is also a small easter egg for the curious. Hint: follow the light.
 - A responsive layout for desktop, tablet and phone.
 - English and French, with a switch in the menu bar. The choice is remembered, and French-speaking browsers get French first.
 - A link preview image (Open Graph) and a tab icon.
+- Lighthouse-tested: WebP images, non-blocking font loading, structured data for search engines, a sitemap, a beach-themed 404 page and a clean print layout.
 - Hosted on GitHub Pages from the `main` branch.
 
 ## Run it locally

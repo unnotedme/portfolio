@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lost at sea · Ted Sá</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/portfolio/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700;800&display=swap">
+<style>
+:root{color-scheme:light;--ink:#1c2a48;--mute:#4a5672;--ocean:#2f5bd8;--butter:#f6cf5f}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font:17px/1.6 "Plus Jakarta Sans",system-ui,sans-serif;color:var(--ink);background:#f3dfb8 url(/portfolio/img/beach.webp) 75% 50%/cover;display:flex;align-items:center;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0;background:linear-gradient(90deg,rgba(255,251,242,.94) 0%,rgba(255,251,242,.8) 40%,rgba(255,251,242,0) 70%)}
+@media(max-width:760px){body{background-position:97% 50%;align-items:flex-end}body::before{background:linear-gradient(0deg,rgba(255,251,242,.96) 0%,rgba(255,251,242,.85) 55%,rgba(255,251,242,0) 80%)}}
+main{position:relative;width:min(100% - 36px,1180px);margin:0 auto;padding:48px 0}
+.code{display:inline-block;font-weight:800;font-size:15px;letter-spacing:.08em;color:var(--ocean);background:rgba(255,255,255,.85);padding:6px 14px;border-radius:999px}
+h1{font-size:clamp(38px,6vw,72px);line-height:1.04;letter-spacing:-.03em;margin:18px 0 14px;max-width:13ch;font-weight:800}
+p{max-width:42ch;color:var(--mute);font-weight:500;margin:0 0 8px}
+p[lang=fr]{font-size:15px}
+a.btn{display:inline-flex;align-items:center;gap:10px;margin-top:22px;padding:13px 22px;min-height:48px;border-radius:999px;background:var(--ink);color:#fff;font-weight:700;text-decoration:none;transition:transform .25s}
+a.btn:hover{transform:translateY(-3px)}
+a:focus-visible{outline:3px solid var(--butter);outline-offset:3px}
+svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+@media(prefers-reduced-motion:reduce){a.btn{transition:none}}
+</style>
+</head>
+<body>
+<main>
+  <span class="code">404</span>
+  <h1>This page drifted out to sea.</h1>
+  <p>The link may be old, or the page has moved. The lighthouse can still guide you home.</p>
+  <p lang="fr">Cette page a dérivé au large. Le phare peut vous ramener à l’accueil.</p>
+  <a class="btn" href="/portfolio/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>Back to the beach</a>
+</main>
+</body>
+</html>
