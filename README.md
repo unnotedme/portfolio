@@ -9,8 +9,8 @@ My personal portfolio: a single-page site that shows my work as a software devel
 ## What's on the page
 
 - **About:** a short introduction and a few numbers about my experience.
-- **Recent projects:** four full-stack apps, each with a screenshot, its stack, and links to the live demo and the code:
-  [CampusCore](https://github.com/unnotedme/campuscore), [DocuCore](https://github.com/unnotedme/docucore), [Pocketwise](https://github.com/unnotedme/pocketwise) and [Communication Copilot](https://github.com/unnotedme/comm-copilot).
+- **Recent projects:** five projects, each with a screenshot, its stack, and links to the live site and (where the code is public) the code:
+  [CampusCore](https://github.com/unnotedme/campuscore), [DocuCore](https://github.com/unnotedme/docucore), [Pocketwise](https://github.com/unnotedme/pocketwise), [Communication Copilot](https://github.com/unnotedme/comm-copilot) and [Canada's Unfinished Record](https://unnotedme.github.io/unfinished-record/).
 - **Skills:** databases, languages, frameworks, cloud and tooling, data and AI, and IT support.
 - **Experience:** my tech roles at Buchanan Technologies, NSCC, Koii Network, Resulta and Itaú.
 - **Contact:** email, LinkedIn, GitHub and a résumé download (PDF).

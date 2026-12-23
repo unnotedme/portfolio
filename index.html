@@ -375,7 +375,7 @@ footer button{color:#e3e0ff;text-decoration:underline dotted;text-underline-offs
   <section id="work">
     <div class="wrap">
       <div class="head rv">
-        <div><div class="kicker" data-i18n="work.k">Selected work</div><h2 data-i18n="work.h">Recent projects</h2><p class="lead" data-i18n="work.p">Four full-stack apps from the past year, each with a live page you can open.</p></div>
+        <div><div class="kicker" data-i18n="work.k">Selected work</div><h2 data-i18n="work.h">Recent projects</h2><p class="lead" data-i18n="work.p">Five projects from the past year, each with a live page you can open.</p></div>
         <a class="btn lite" href="https://github.com/unnotedme?tab=repositories" target="_blank" rel="noopener"><svg class="i"><use href="#i-gh"/></svg><span data-i18n="work.all">All repositories</span></a>
       </div>
       <div id="projects"></div>
@@ -487,7 +487,11 @@ const projects = [
   {n:'Communication Copilot', yr:'AI message decoder', tint:'#ece5fa', blob:'#cdb9f5', acc:'#6a48c2', img:'img/comm-copilot.webp', url:'comm-copilot.web.app',
    d:'An autism-friendly tool that explains what a message really means, how it is likely to come across, and how to reply.',
    pts:['Literal meaning, tone and a suggested reply for any message','Built with Gemini and scikit-learn','A FastAPI service in Docker on Render, with Firebase sign-in and Firestore'],
-   t:['Python','Gemini','scikit-learn','FastAPI','Firestore'], live:'https://comm-copilot.web.app/', label:'Try it', repo:'comm-copilot', cs:'work/comm-copilot.html', csfr:'work/comm-copilot-fr.html', fr:{"yr": "Décodeur de messages par IA", "d": "Un outil adapté aux personnes autistes qui explique ce qu’un message veut vraiment dire, comment il risque d’être perçu et comment y répondre.", "pts": ["Sens littéral, ton et réponse suggérée pour n’importe quel message", "Conçu avec Gemini et scikit-learn", "Un service FastAPI dans Docker sur Render, avec connexion Firebase et Firestore"], "label": "Essayer"}}
+   t:['Python','Gemini','scikit-learn','FastAPI','Firestore'], live:'https://comm-copilot.web.app/', label:'Try it', repo:'comm-copilot', cs:'work/comm-copilot.html', csfr:'work/comm-copilot-fr.html', fr:{"yr": "Décodeur de messages par IA", "d": "Un outil adapté aux personnes autistes qui explique ce qu’un message veut vraiment dire, comment il risque d’être perçu et comment y répondre.", "pts": ["Sens littéral, ton et réponse suggérée pour n’importe quel message", "Conçu avec Gemini et scikit-learn", "Un service FastAPI dans Docker sur Render, avec connexion Firebase et Firestore"], "label": "Essayer"}},
+  {n:'Canada\'s Unfinished Record', yr:'Legal history archive', tint:'#f6e4e8', blob:'#e8b4c0', acc:'#8a2440', img:'img/unfinished-record.webp', phone:'img/unfinished-record-phone.webp', url:'unnotedme.github.io/unfinished-record',
+   d:'A bilingual research archive of Canadian laws on rights, equality and accessibility, from 1867 to today, with every version of each text and where it came from.',
+   pts:['4,905 federal Acts, regulations and constitutional texts, in English and French','A Python data pipeline into PostgreSQL, with every version of a law since 2003','A 28,000-page static site that works without JavaScript and aims for WCAG 2.2 AA'],
+   t:['Python','PostgreSQL','Docker','Data engineering','JavaScript'], live:'https://unnotedme.github.io/unfinished-record/', label:'Visit the site', fr:{"yr": "Archive d’histoire juridique", "d": "Une archive de recherche bilingue des lois canadiennes sur les droits, l’égalité et l’accessibilité, de 1867 à aujourd’hui, avec chaque version de chaque texte et sa provenance.", "pts": ["4 905 lois fédérales, règlements et textes constitutionnels, en anglais et en français", "Un pipeline de données en Python vers PostgreSQL, avec chaque version d’une loi depuis 2003", "Un site statique de 28 000 pages qui fonctionne sans JavaScript et vise WCAG 2.2 AA"], "label": "Voir le site"}}
 ];
 
 const skills = [
@@ -519,7 +523,7 @@ const FR = {
   'about.p1':'J’ai étudié l’administration de bases de données au NSCC et j’ai travaillé comme ingénieur logiciel chez Itaú, développeur chez Resulta et Koii Network, analyste de données en recherche appliquée au NSCC, et maintenant au centre de services de Buchanan Technologies.',
   'about.p2':'J’aime tout le parcours : modéliser les données, construire l’API, façonner l’interface et l’expliquer aux gens qui l’utilisent.',
   'about.s1':'postes en TI depuis 2021','about.s2':'dépôts GitHub publics','about.s3':'applis avec démo en ligne','about.s4':'langues parlées',
-  'work.k':'Projets choisis','work.h':'Projets récents','work.p':'Quatre applis full-stack de la dernière année, chacune avec une page en ligne à ouvrir.','work.all':'Tous les dépôts',
+  'work.k':'Projets choisis','work.h':'Projets récents','work.p':'Cinq projets de la dernière année, chacun avec une page en ligne à ouvrir.','work.all':'Tous les dépôts',
   'sk.k':'Boîte à outils','sk.h':'Avec quoi je travaille',
   'exp.k':'Expérience','exp.h':'Où j’ai travaillé','exp.p':'Des systèmes bancaires aux données de recherche jusqu’au soutien technique : cinq postes en TI depuis 2021.',
   'exp.sum':'Au-delà de la tech : service, restauration et éducation',
@@ -534,7 +538,7 @@ const UI = {
   en:{code:'Code', cs:'Case study', shot:'Screenshot of', phone:'on a phone', toLh:'Following the light to the sketchbook…', hints:['Look at the headland at the top of the page.','Click the light on the lighthouse. Or just type "behance".'], btn:'FR', btnLabel:'FR: voir le site en français', btnLang:'fr'},
   fr:{code:'Code', cs:'Étude de cas', shot:'Capture d’écran de', phone:'sur un téléphone', toLh:'En route vers le carnet de croquis…', hints:['Regardez le cap en haut de la page.','Cliquez sur la lumière du phare. Ou tapez simplement « behance ».'], btn:'EN', btnLabel:'EN: view the site in English', btnLang:'en'}
 };
-const TAGS_FR = {'Data analysis':'Analyse de données','IT support':'Soutien informatique','Troubleshooting':'Dépannage','Account access':'Accès aux comptes','Networking':'Réseautique'};
+const TAGS_FR = {'Data analysis':'Analyse de données','IT support':'Soutien informatique','Troubleshooting':'Dépannage','Account access':'Accès aux comptes','Networking':'Réseautique','Data engineering':'Ingénierie des données'};
 const tr = (w, l) => l === 'fr' ? (TAGS_FR[w] || w) : w;
 const EN = {};
 document.querySelectorAll('[data-i18n]').forEach(el => EN[el.dataset.i18n] = el.innerHTML);
@@ -556,10 +560,10 @@ const renderDynamic = (seen) => {
       <h3>${esc(p.n)}</h3>
       <p>${esc(pick(p, 'd'))}</p>
       <ul>${pick(p, 'pts').map(x => `<li>${esc(x)}</li>`).join('')}</ul>
-      <div class="chips">${p.t.map(x => `<span class="chip">${esc(x)}</span>`).join('')}</div>
+      <div class="chips">${p.t.map(x => `<span class="chip">${esc(tr(x, L))}</span>`).join('')}</div>
       <div class="plinks">
         <a class="btn sm" href="${esc(p.live)}" target="_blank" rel="noopener"><svg class="i"><use href="#i-ext"/></svg>${esc(pick(p, 'label'))}</a>
-        <a class="btn sm lite" href="https://github.com/unnotedme/${esc(p.repo)}" target="_blank" rel="noopener"><svg class="i"><use href="#i-gh"/></svg>${u.code}</a>
+        ${p.repo ? `<a class="btn sm lite" href="https://github.com/unnotedme/${esc(p.repo)}" target="_blank" rel="noopener"><svg class="i"><use href="#i-gh"/></svg>${u.code}</a>` : ''}
         ${p.cs ? `<a class="btn sm lite cs" href="${esc(L === 'fr' && p.csfr ? p.csfr : p.cs)}"><svg class="i"><use href="#i-doc"/></svg>${u.cs}</a>` : ''}
       </div>
     </div>
