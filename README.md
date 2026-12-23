@@ -20,6 +20,7 @@ My personal portfolio: a single-page site that shows my work as a software devel
 - [CampusCore](https://unnotedme.github.io/portfolio/work/campuscore.html): requirements, database design, business rules, features and testing.
 - [DocuCore](https://unnotedme.github.io/portfolio/work/docucore.html): the routing engine, approval workflow, security and audit trail, and a live demo that runs Python in the browser.
 - [Pocketwise](https://unnotedme.github.io/portfolio/work/pocketwise.html): the available-to-spend calculation, private-by-default households, engineering decisions, testing and what's left before launch.
+- [Communication Copilot](https://unnotedme.github.io/portfolio/work/comm-copilot.html): the predictable breakdown, how Gemini and a small scikit-learn model work together, how the model was measured, privacy and testing.
 
 There is also a small easter egg for the curious. Hint: follow the light.
 

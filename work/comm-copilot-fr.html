@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Étude de cas Communication Copilot · Ted Sá</title>
+<meta name="description" content="Comment Ted Sá a conçu et réalisé Communication Copilot, un outil adapté aux personnes autistes qui explique ce qu’un message veut dire, comment il risque d’être perçu et comment y répondre.">
+<link rel="canonical" href="https://unnotedme.github.io/portfolio/work/comm-copilot-fr.html">
+<link rel="alternate" hreflang="en" href="https://unnotedme.github.io/portfolio/work/comm-copilot.html">
+<link rel="alternate" hreflang="fr" href="https://unnotedme.github.io/portfolio/work/comm-copilot-fr.html">
+<script>try{if(localStorage.getItem('ts-lang')==='en')location.replace('comm-copilot.html'+location.hash)}catch(e){}</script>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<meta name="theme-color" content="#ece5fa">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://unnotedme.github.io/portfolio/work/comm-copilot-fr.html">
+<meta property="og:locale" content="fr_CA">
+<meta property="og:title" content="Communication Copilot : que veut vraiment dire ce message?">
+<meta property="og:description" content="Sens littéral, ton probable et réponses suggérées, avec Gemini et un petit modèle scikit-learn. Une étude de cas de Ted Sá.">
+<meta property="og:image" content="https://unnotedme.github.io/portfolio/img/comm-copilot.webp">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "CreativeWork", "name": "Communication Copilot", "about": "Décodeur de messages adapté aux personnes autistes", "inLanguage": "fr", "url": "https://unnotedme.github.io/portfolio/work/comm-copilot-fr.html", "author": {"@type": "Person", "name": "Ted Sá", "url": "https://unnotedme.github.io/portfolio/"}, "programmingLanguage": ["Python", "TypeScript"]}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap"></noscript>
+<style>
+:root{
+  color-scheme:light;
+  --bg:#fffdf8; --ink:#1c2a48; --mute:#56637f; --line:#e8e4da;
+  --ocean:#6a48c2; --sky:#9b7fe0; --tint:#ece5fa; --blob:#cdb9f5; --blue:#2f5bd8; --sand2:#fdf3dc;
+  --terra:#d8744a; --gum:#3f9168; --jac:#8a6cc8; --butter:#f6cf5f;
+  --r:22px; --ease:cubic-bezier(.2,.8,.2,1);
+}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:90px;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 "Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+a{color:inherit}
+img{display:block;max-width:100%;height:auto}
+:focus-visible{outline:3px solid var(--butter);outline-offset:3px;border-radius:6px}
+svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.wrap{width:min(100% - 36px,1120px);margin-inline:auto}
+.narrow{width:min(100% - 36px,760px);margin-inline:auto}
+h1,h2,h3{margin:0;font-weight:800;letter-spacing:-.025em;line-height:1.08}
+h2{font-size:clamp(30px,4.2vw,44px);margin-bottom:18px}
+h3{font-size:21px;margin-bottom:8px}
+p{margin:0 0 16px}
+.kicker{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:15px;color:var(--ocean);margin-bottom:12px}
+.kicker::before{content:"";width:22px;height:4px;border-radius:4px;background:currentColor}
+.lead{font-size:clamp(18px,1.7vw,20px);color:var(--mute)}
+code,pre{font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace}
+:not(pre)>code{overflow-wrap:anywhere;font-size:.86em;background:#f0ebfb;color:#4b2f99;padding:2px 6px;border-radius:6px}
+
+/* reveal */
+.rv{opacity:0;transform:translateY(28px);transition:opacity .7s var(--ease),transform .7s var(--ease);transition-delay:var(--d,0s)}
+.rv.in{opacity:1;transform:none}
+
+/* nav */
+.nav{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:20;width:min(100% - 24px,1120px);display:flex;align-items:center;gap:10px;padding:8px 8px 8px 18px;border-radius:999px;background:rgba(255,255,255,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 6px 24px rgba(28,42,72,.08)}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;text-decoration:none;font-size:18px;white-space:nowrap}
+.logo i{width:28px;height:28px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffe9a0,var(--butter) 60%,var(--terra))}
+.toc{display:flex;gap:2px;margin-left:auto}
+.toc a{white-space:nowrap;padding:8px 12px;border-radius:999px;text-decoration:none;font-weight:600;font-size:14.5px;color:var(--mute);transition:background .2s,color .2s}
+.toc a:hover,.toc a.on{background:#fff;color:var(--ink)}
+.btn{display:inline-flex;align-items:center;gap:9px;padding:12px 20px;min-height:46px;border-radius:999px;font-weight:700;font-size:15.5px;text-decoration:none;background:var(--ink);color:#fff;transition:transform .25s var(--ease),box-shadow .25s;white-space:nowrap}
+.btn:hover{transform:translateY(-3px);box-shadow:0 12px 26px rgba(28,42,72,.2)}
+.btn.lite{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1px rgba(28,42,72,.12)}
+.btn.blue{background:var(--ocean)}
+.btn.sm{padding:8px 16px;min-height:42px;font-size:14.5px}
+.lang{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:42px;padding:0 12px;border-radius:999px;font-weight:700;font-size:14px;text-decoration:none;color:var(--ink);background:rgba(255,255,255,.85);box-shadow:inset 0 0 0 1px rgba(28,42,72,.12)}
+.lang:hover{background:#fff}
+@media(max-width:1060px){.toc{display:none}.nav .lang{margin-left:auto}}
+.progress{position:fixed;top:0;left:0;height:3px;z-index:30;background:linear-gradient(90deg,var(--sky),var(--ocean),var(--jac));transform-origin:0 50%;transform:scaleX(0);width:100%}
+
+/* hero */
+.hero{position:relative;overflow:hidden;background:linear-gradient(180deg,var(--tint),#f6f2fd 70%,var(--bg));padding:130px 0 60px}
+.hero::before{content:"";position:absolute;width:620px;height:620px;border-radius:50%;background:var(--blob);opacity:.45;right:-180px;top:-160px}
+.hero .wrap{position:relative}
+.crumb{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:14.5px;color:var(--ocean);text-decoration:none;margin-bottom:18px}
+.crumb:hover{text-decoration:underline}
+.tag{display:inline-block;font-weight:700;font-size:14px;padding:5px 12px;border-radius:999px;background:#fff;color:var(--ocean);margin-bottom:14px}
+.hero h1{font-size:clamp(46px,8vw,96px);letter-spacing:-.04em}
+.hero .lead{max-width:40ch;margin:16px 0 26px}
+.hero .ctas{display:flex;flex-wrap:wrap;gap:12px}
+.meta{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:44px 0 0;padding:0;list-style:none}
+.meta li{background:rgba(255,255,255,.75);border-radius:16px;padding:14px 18px}
+.meta b{display:block;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);margin-bottom:2px}
+.meta span{font-weight:600;font-size:15.5px;line-height:1.45;display:block}
+@media(max-width:820px){.meta{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.showcase{position:relative;margin-top:44px;padding-right:90px}
+.frame{border-radius:16px;background:#fff;box-shadow:0 34px 70px -22px rgba(28,42,72,.38),0 0 0 1px rgba(28,42,72,.06);overflow:hidden}
+.bar{display:flex;align-items:center;gap:7px;padding:10px 14px;background:#f3f1ec}
+.bar i{width:11px;height:11px;border-radius:50%;background:#e0574c}.bar i:nth-child(2){background:#f6c34f}.bar i:nth-child(3){background:#5fae84}
+.bar span{margin-left:10px;flex:1;background:#fff;border-radius:8px;padding:3px 12px;font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.phone{position:absolute;right:0;bottom:-26px;width:min(26%,210px);border-radius:28px;padding:7px;background:#1c2a48;box-shadow:0 30px 60px -18px rgba(28,42,72,.5)}
+.phone img{border-radius:22px}
+@media(max-width:640px){.showcase{padding-right:46px}.phone{width:34%}}
+
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:70px}
+.stat{border-radius:var(--r);padding:22px;color:#fff;position:relative;overflow:hidden}
+.stat::after{content:"";position:absolute;right:-24px;top:-24px;width:84px;height:84px;border-radius:50%;background:rgba(255,255,255,.18)}
+.stat b{display:block;font-size:clamp(40px,4.6vw,54px);line-height:1;font-weight:800;letter-spacing:-.04em;margin-bottom:6px}
+.stat span{font-weight:600;font-size:15px;line-height:1.4;display:block}
+.stat:nth-child(1){background:var(--ocean)}.stat:nth-child(2){background:var(--terra)}.stat:nth-child(3){background:var(--gum)}.stat:nth-child(4){background:var(--jac)}
+@media(max-width:820px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* sections */
+section{padding:clamp(70px,9vw,110px) 0}
+.alt{background:linear-gradient(var(--bg),var(--sand2) 10%,var(--sand2) 90%,var(--bg))}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,5vw,64px);align-items:start}
+@media(max-width:860px){.two{grid-template-columns:1fr}}
+.roles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:8px}
+.role{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.role b{display:block;font-size:16px}
+.role span{font-size:14.5px;color:var(--mute);line-height:1.5;display:block}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;vertical-align:1px}
+
+/* trace diagram */
+.trace{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:26px 0 8px;padding:0;list-style:none;counter-reset:t}
+.trace li{position:relative;background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;counter-increment:t}
+.trace li::before{content:counter(t);display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--tint);color:var(--ocean);font-weight:800;font-size:14px;margin-bottom:8px}
+.trace li:not(:last-child)::after{content:"";position:absolute;right:-12px;top:30px;width:12px;height:2px;background:var(--blob)}
+.trace b{display:block;font-size:15.5px}
+.trace code{display:inline-block;margin-top:6px}
+.trace span{font-size:14px;color:var(--mute);display:block;line-height:1.5}
+@media(max-width:820px){.trace{grid-template-columns:1fr 1fr}.trace li::after{display:none}}
+
+pre{margin:0;background:#16203a;color:#dbe4ff;border-radius:16px;padding:18px 20px;font-size:13.5px;line-height:1.65;overflow-x:auto;box-shadow:0 20px 40px -24px rgba(28,42,72,.5)}
+pre .k{color:#8fb4ff}pre .s{color:#ffd48a}pre .c{color:#7f8db0;font-style:italic}pre .n{color:#9fe0c4}
+.codecap{font-size:14px;color:var(--mute);margin:10px 4px 0}
+
+/* decisions */
+.decisions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:30px}
+.dec{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:22px 22px 20px;display:flex;flex-direction:column}
+.dec .q{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--terra);margin-bottom:6px}
+.dec p{font-size:15.5px;color:#3b4763;margin-bottom:14px}
+.dec pre{margin-top:auto;font-size:12.5px;padding:14px 16px}
+@media(max-width:860px){.decisions{grid-template-columns:1fr}}
+
+/* rules list */
+.checks{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:10px}
+.checks li{display:flex;gap:12px;align-items:flex-start;font-size:16px}
+.checks li code{flex:none;margin-top:2px}
+
+/* gallery */
+.feature{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:clamp(24px,4vw,54px);align-items:center;margin-top:56px}
+.feature.flip{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}
+.feature.flip .txt{order:2}
+.feature .txt p{color:#3b4763}
+@media(max-width:860px){.feature,.feature.flip{grid-template-columns:1fr}.feature.flip .txt{order:0}}
+button.zoom{all:unset;display:block;cursor:zoom-in;border-radius:16px}
+button.zoom:focus-visible{outline:3px solid var(--butter);outline-offset:4px}
+
+/* a11y */
+.phones{display:flex;gap:16px;justify-content:center}
+.phones .phone{position:static;width:min(46%,220px)}
+
+/* tests */
+.suites{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:26px}
+.suite{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:22px}
+.suite b{display:block;font-size:44px;line-height:1;font-weight:800;letter-spacing:-.04em;color:var(--c)}
+.suite h3{margin:10px 0 6px;font-size:18px}
+.suite p{font-size:15px;color:var(--mute);margin:0}
+@media(max-width:760px){.suites{grid-template-columns:1fr}}
+
+/* limits */
+.limits{list-style:none;padding:0;margin:20px 0 0;display:grid;gap:12px}
+.limits li{background:#fff;border:1px solid var(--line);border-left:4px solid var(--butter);border-radius:12px;padding:14px 18px;font-size:16px}
+.limits b{display:block}
+
+/* end */
+.end{background:linear-gradient(160deg,#6a48c2,#8a5bd0 50%,#2f5bd8);color:#fff;text-align:center;padding:clamp(80px,10vw,120px) 0}
+.end h2{color:#fff;max-width:16ch;margin:0 auto 14px}
+.end p{color:#e3e8ff;max-width:50ch;margin:0 auto 28px}
+.end .ctas{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.end .btn{background:#fff;color:var(--ink)}
+.end .btn.ghost{background:rgba(255,255,255,.14);color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.4)}
+footer{padding:26px 0;font-size:14.5px;color:var(--mute)}
+footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+
+/* lightbox */
+dialog.lb{border:0;padding:0;background:transparent;max-width:min(96vw,1300px);width:100%}
+dialog.lb::backdrop{background:rgba(16,22,40,.82)}
+dialog.lb img{border-radius:14px;width:100%;box-shadow:0 30px 80px rgba(0,0,0,.4)}
+dialog.lb p{color:#fff;text-align:center;margin:12px 0 0;font-weight:600}
+dialog.lb button{position:absolute;top:-6px;right:-6px;width:44px;height:44px;border-radius:50%;border:0;background:#fff;color:var(--ink);font-size:24px;line-height:1;cursor:pointer}
+
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .rv{opacity:1;transform:none;transition:none}
+  .btn{transition:none}.btn:hover{transform:none}
+  .progress{display:none}
+}
+@media print{
+  @page{margin:16mm 14mm}
+  body{font-size:11pt;background:#fff}
+  .nav,.progress,.end .ctas,dialog,.hero::before,.lang{display:none!important}
+  .rv{opacity:1!important;transform:none!important}
+  *{box-shadow:none!important}
+  .hero{padding:0 0 8mm;background:none}
+  section{padding:8mm 0}
+  .alt,.end{background:none!important;color:#111;text-align:left}
+  .end h2,.end p{color:#111;margin-left:0}
+  .stat{background:none!important;color:#111;border:1px solid #ddd}
+  .stat::after{display:none}
+  pre{background:#f5f5f5;color:#111;border:1px solid #ddd;white-space:pre-wrap}
+  pre .k,pre .s,pre .c,pre .n{color:#111}
+  .dec,.suite,.feature,.trace li,.limits li,figure{break-inside:avoid}
+  .showcase .phone{display:none}.showcase{padding-right:0}
+  a[href^="http"]::after{content:" (" attr(href) ")";font-size:9pt;font-weight:400}
+  .btn{background:none!important;color:#111!important;padding:0;min-height:0}
+}
+/* shared extras */
+.flow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:26px 0 8px;padding:0;list-style:none;counter-reset:t}
+.flow li{position:relative;background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;counter-increment:t}
+.flow li::before{content:counter(t);display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--tint);color:var(--ocean);font-weight:800;font-size:14px;margin-bottom:8px}
+.flow li:not(:last-child)::after{content:"";position:absolute;right:-12px;top:30px;width:12px;height:2px;background:var(--blob)}
+.flow b{display:block;font-size:15.5px;line-height:1.35;margin-bottom:4px}
+.flow span{font-size:14px;color:var(--mute);display:block;line-height:1.5}
+.flow li.alt{background:#fffaf6;border-style:dashed}
+@media(max-width:900px){.flow{grid-template-columns:1fr 1fr}.flow li::after{display:none}}
+@media(max-width:480px){.flow{grid-template-columns:1fr}}
+.example{margin-top:22px;background:#fff;border:1px solid var(--line);border-left:4px solid var(--ocean);border-radius:12px;padding:14px 18px;font-size:16px}
+.states{display:grid;grid-template-columns:auto auto 1fr;gap:10px 14px;align-items:center;margin:20px 0 6px;font-size:14.5px}
+.st{display:inline-flex;align-items:center;justify-content:center;padding:8px 14px;border-radius:999px;font-weight:700;white-space:nowrap;background:#fff;border:2px solid var(--c,var(--line));color:var(--c,var(--ink))}
+.arrow{color:var(--mute);font-weight:600;white-space:nowrap}
+.states .note{color:var(--mute);font-size:14px;line-height:1.45}
+@media(max-width:560px){.states{grid-template-columns:1fr;gap:6px}.states .st{justify-self:start}.states .arrow{padding-left:14px}.states .st:nth-child(3n){margin-bottom:10px}}
+.tall img{aspect-ratio:1200/1150;object-fit:cover;object-position:top}
+.stack{display:grid;gap:8px;margin:26px 0 0;padding:0;list-style:none;max-width:560px}
+.stack li{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:15px}
+.stack li b{flex:none;min-width:120px;font-size:14px}
+.stack li:not(:last-child){position:relative}
+.stack li:not(:last-child)::after{content:"↓";position:absolute;left:24px;bottom:-17px;color:var(--ocean);font-weight:800;font-size:14px;z-index:1}
+
+/* PocketWise extras */
+.formula{margin:26px 0 0;display:flex;flex-wrap:wrap;align-items:stretch;gap:10px;padding:0;list-style:none}
+.formula li{flex:1 1 170px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px 18px;position:relative}
+.formula li b{display:block;font-size:15.5px;margin-bottom:4px}
+.formula li span{display:block;font-size:14px;color:var(--mute);line-height:1.5}
+.formula li.op{flex:0 0 auto;display:grid;place-items:center;background:none;border:0;padding:0 2px;font-size:26px;font-weight:800;color:var(--ocean)}
+.formula li.res{background:var(--ocean);border-color:var(--ocean);color:#fff}
+.formula li.res span{color:#efe9fd}
+.formula li.no{background:#fffaf6;border-style:dashed}
+@media(max-width:700px){.formula li.op{flex-basis:100%;padding:0;font-size:22px;line-height:1}}
+.suites.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:900px){.suites.four{grid-template-columns:1fr 1fr}}
+@media(max-width:480px){.suites.four{grid-template-columns:1fr}}
+.phones2{display:flex;gap:18px;justify-content:center;align-items:flex-start}
+.phones2 .zoom{flex:0 1 230px}
+.phones2 img{border-radius:22px;border:6px solid #1f2a44;box-shadow:var(--shadow, 0 18px 40px -18px rgba(23,35,64,.35));display:block;width:100%;height:auto}
+
+/* Comm Copilot extras */
+.tall img{aspect-ratio:1100/1150;object-fit:cover;object-position:top}
+#breakdown .tall img{object-position:center 72%}
+#privacy .two figure:last-child .tall img{object-position:center 66%}
+#privacy .two figure:first-child .tall img{aspect-ratio:1100/1150}
+.f1{width:100%;border-collapse:collapse;margin-top:18px;font-size:15px;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.f1 th,.f1 td{padding:11px 14px;text-align:left;border-bottom:1px solid var(--line)}
+.f1 th{font-size:13px;color:var(--mute);font-weight:700;background:#faf8ff}
+.f1 td.n{font-variant-numeric:tabular-nums;font-weight:700}
+.f1 tr:last-child td{border-bottom:0}
+.emos{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 0;padding:0;list-style:none}
+.emos li{font-size:13px;padding:4px 10px;border-radius:999px;background:#fff;border:1px solid var(--line)}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5M11 18l-6-6 6-6"/></symbol>
+  <symbol id="i-ext" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
+  <symbol id="i-gh" viewBox="0 0 24 24"><path d="M9 19c-4 1.5-4-2-6-2.5M15 21v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12 12 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></symbol>
+  <symbol id="i-doc" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></symbol>
+</svg>
+<div class="progress" id="progress" aria-hidden="true"></div>
+
+<nav class="nav" aria-label="Étude de cas">
+  <a class="logo" href="../"><i aria-hidden="true"></i>Ted Sá</a>
+  <div class="toc">
+    <a href="#problem">Problème</a><a href="#breakdown">Analyse</a><a href="#pipeline">Fonctionnement</a><a href="#model">Le modèle</a><a href="#privacy">Confidentialité</a><a href="#next">La suite</a>
+  </div>
+  <a class="lang" id="lang" href="comm-copilot.html" hreflang="en" lang="en" data-set="en" aria-label="EN: view this page in English">EN</a>
+  <a class="btn sm" href="../#work"><svg class="i"><use href="#i-back"/></svg>Tous les projets</a>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <a class="crumb rv" href="../#work"><svg class="i"><use href="#i-back"/></svg>Portfolio · Projets choisis</a>
+    <div class="rv" style="--d:.05s"><span class="tag">Étude de cas · Décodeur de messages par IA</span></div>
+    <h1 class="rv" style="--d:.1s">Communication Copilot</h1>
+    <p class="lead rv" style="--d:.15s">Un assistant adapté aux personnes autistes pour les messages qui en disent plus que leurs mots. Collez un message : il le découpe toujours dans les mêmes parties prévisibles, soit ce qu’il dit littéralement, comment il est probablement voulu, et comment vous pourriez répondre.</p>
+    <div class="ctas rv" style="--d:.2s">
+      <a class="btn blue" href="https://comm-copilot.web.app/" target="_blank" rel="noopener"><svg class="i"><use href="#i-ext"/></svg>Essayer</a>
+      <a class="btn lite" href="https://comm-copilot.web.app/demo/" target="_blank" rel="noopener"><svg class="i"><use href="#i-ext"/></svg>Démo sans connexion</a>
+    </div>
+    <ul class="meta rv" style="--d:.25s">
+      <li><b>Rôle</b><span>Recherche, design, requêtes d’IA, modèle d’AA, API, appli web et extension</span></li>
+      <li><b>Année</b><span>2026</span></li>
+      <li><b>Technologies</b><span>Python, FastAPI, Gemini, scikit-learn, React, Firebase</span></li>
+      <li><b>Statut</b><span>En ligne et gratuit, avec une limite quotidienne</span></li>
+    </ul>
+    <div class="showcase rv" style="--d:.3s">
+      <div class="frame"><div class="bar"><i></i><i></i><i></i><span>comm-copilot.web.app</span></div>
+        <img src="../img/comm-copilot.webp" width="1100" height="688" alt="Communication Copilot qui découpe un message en sens littéral, ton probable et réponses suggérées" fetchpriority="high"></div>
+      <div class="phone"><img src="../img/ccp/phone.webp" width="420" height="909" alt="Communication Copilot sur un téléphone" loading="lazy"></div>
+    </div>
+    <div class="stats">
+      <div class="stat rv"><b data-n="3">3</b><span>parties prévisibles dans chaque analyse : littéral, ton, réponses</span></div>
+      <div class="stat rv" style="--d:.08s"><b data-n="387">387</b><span>messages étiquetés à la main derrière le modèle de signaux rapides</span></div>
+      <div class="stat rv" style="--d:.16s"><b data-n="39">39</b><span>vérifications de bout en bout, connecté, sur la vraie API</span></div>
+      <div class="stat rv" style="--d:.24s"><b data-n="0">0</b><span>message collé conservé. Jamais.</span></div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section id="problem">
+    <div class="wrap two">
+      <div class="rv">
+        <div class="kicker">Le problème</div>
+        <h2>« Pas pressé » veut parfois dire « aujourd’hui ».</h2>
+        <p class="lead">« Comme indiqué dans mon dernier courriel. » « On s’en reparle quand tu auras du temps. » « Choix intéressant. » Les messages de tous les jours sont pleins d’expressions, de sous-entendus et d’un ton qui n’est pas dans les mots.</p>
+        <p>Beaucoup de personnes autistes lisent le langage de façon littérale, et deviner la partie cachée demande de l’énergie et cause de l’inquiétude. Les assistants conversationnels peuvent aider, mais leurs réponses changent de forme à chaque fois et noient souvent l’essentiel. Je voulais un outil qui répond aux trois mêmes questions, dans le même ordre, à chaque fois, sans jamais faire sentir qu’on est jugé de demander.</p>
+      </div>
+      <div class="rv" style="--d:.1s">
+        <h3>Principes de conception</h3>
+        <div class="roles">
+          <div class="role"><b><span class="dot" style="background:var(--ocean)"></span>Prévisible</b><span>Les mêmes sections dans le même ordre, pour toujours savoir où regarder</span></div>
+          <div class="role"><b><span class="dot" style="background:var(--terra)"></span>Le littéral d’abord</b><span>Commencer par ce que le message dit exactement, puis expliquer ce qu’il pourrait vouloir dire</span></div>
+          <div class="role"><b><span class="dot" style="background:var(--gum)"></span>Franc sur le doute</b><span>Quand un message peut vouloir dire deux choses, il le dit et propose une question à poser</span></div>
+          <div class="role"><b><span class="dot" style="background:var(--butter)"></span>Privé dès la conception</b><span>Le message collé n’est jamais conservé, et tout le reste est facultatif</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="alt" id="breakdown">
+    <div class="wrap two" style="align-items:center">
+      <div class="rv">
+        <div class="kicker">L’analyse</div>
+        <h2>Un message, les mêmes parties à chaque fois.</h2>
+        <p class="lead">Gemini doit répondre dans un format JSON strict, pour que l’appli puisse toujours présenter l’analyse de la même façon.</p>
+        <ol class="stack" style="margin-top:20px">
+          <li><b>Sens littéral</b><span>Ce que le message demande ou dit strictement, sans détour</span></li>
+          <li><b>Ton et intention</b><span>Le sous-entendu social et les attentes non dites</span></li>
+          <li><b>Expressions décodées</b><span>Chaque expression ou allusion, avec son sens le plus probable</span></li>
+          <li><b>Trois réponses</b><span>Directe, polie et décontractée, chacune avec la raison de son effet</span></li>
+          <li><b>Émotions</b><span>Une à trois, avec une intensité et les mots qui les suggèrent</span></li>
+        </ol>
+        <p style="margin-top:22px">Les émotions viennent d’une liste fixe de 17, toujours affichées en mots simples (l’émoji est facultatif) :</p>
+        <ul class="emos" aria-label="Les 17 émotions"><li>calme</li><li>neutre</li><li>amical</li><li>joyeux</li><li>reconnaissant</li><li>enthousiaste</li><li>désolé</li><li>inquiet</li><li>stressé</li><li>impatient</li><li>frustré</li><li>agacé</li><li>fâché</li><li>déçu</li><li>triste</li><li>sarcastique</li><li>confus</li></ul>
+      </div>
+      <figure class="rv" style="margin:0;--d:.1s">
+        <button class="zoom" type="button" data-cap="L’analyse complète d’un message"><span class="frame tall" style="display:block"><span class="bar"><i></i><i></i><i></i><span>Analyse</span></span><img src="../img/ccp/breakdown.webp" width="1100" height="2313" alt="Une analyse complète : sens littéral, ton et intention probables, expressions et leur sens, émotions et trois réponses suggérées" loading="lazy"></span></button>
+        <figcaption class="codecap">La démo qui décode « No rush, but it would be great to see a draft by tomorrow morning. » Cliquez pour voir la page entière.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section id="pipeline">
+    <div class="wrap">
+      <div class="narrow rv" style="margin-left:0">
+        <div class="kicker">Fonctionnement</div>
+        <h2>Deux modèles, chacun dans son rôle.</h2>
+        <p class="lead">Un petit modèle rapide que j’ai entraîné donne des signaux rapides. Un grand modèle de langage rédige l’explication. Chaque requête suit le même chemin.</p>
+      </div>
+      <ol class="flow rv">
+        <li><b>Vérifier la connexion</b><span>L’API vérifie le jeton Firebase et que le courriel est confirmé</span></li>
+        <li><b>Charger vos réglages</b><span>Préférences, votre glossaire et vos notes sur l’expéditeur, depuis Firestore</span></li>
+        <li><b>Signaux rapides</b><span>Le modèle scikit-learn évalue l’ambiguïté, l’urgence et les expressions</span></li>
+        <li><b>Expliquer</b><span>Gemini rédige l’analyse selon un schéma strict, à une température basse de 0,2</span></li>
+        <li class="alt"><b>Enregistrer, sur demande</b><span>L’historique est désactivé par défaut et n’inclut jamais le message d’origine</span></li>
+      </ol>
+      <div class="decisions" style="margin-top:40px">
+        <article class="dec rv">
+          <div class="q">Le contexte aide</div>
+          <h3>Que s’est-il passé avant?</h3>
+          <p>Vous pouvez ajouter des messages précédents ou ce que vous avez fait, et l’analyse dit comment cela change la lecture. Des notes sur la façon dont quelqu’un écrit d’habitude lui permettent de dire si un message semble inhabituel pour cette personne.</p>
+        </article>
+        <article class="dec rv" style="--d:.08s">
+          <div class="q">Dans les deux sens</div>
+          <h3>Vérifier ma réponse</h3>
+          <p>Collez un brouillon pour voir comment il sera probablement perçu, ce à quoi il ne répond pas encore, et une version suggérée qui garde votre sens et votre voix.</p>
+        </article>
+        <article class="dec rv">
+          <div class="q">Captures d’écran</div>
+          <h3>Copier d’abord, interpréter ensuite</h3>
+          <p>Déposez une capture de conversation : Gemini ne fait que recopier le message le plus récent, l’expéditeur et les messages précédents. Vous vérifiez le texte avant toute analyse, et les instructions cachées dans une image sont ignorées.</p>
+        </article>
+        <article class="dec rv" style="--d:.08s">
+          <div class="q">Là où vous lisez déjà</div>
+          <h3>Une extension de navigateur</h3>
+          <p>Sélectionnez un message dans Gmail, Outlook, Slack ou Teams et faites un clic droit sur « Décoder ce message ». L’appli s’ouvre à côté de la page avec le texte déjà rempli. L’extension n’a aucune permission d’accès aux sites, et rien n’est analysé avant que vous appuyiez sur Analyser.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="alt" id="model">
+    <div class="wrap two">
+      <div class="rv">
+        <div class="kicker">Le modèle de signaux rapides</div>
+        <h2>Un petit modèle, mesuré honnêtement.</h2>
+        <p class="lead">Trois signaux oui ou non : le message veut-il dire plus qu’il ne dit, demande-t-il une réponse rapide, et contient-il une expression?</p>
+        <p>C’est un pipeline scikit-learn : des caractéristiques de mots TF-IDF et des indices écrits à la main, qui alimentent une régression logistique calibrée. J’ai rédigé et étiqueté moi-même 387 messages d’entraînement, y compris des sosies comme « Pas pressé, le mois prochain ça va », et j’en ai gardé 68 autres à part, que le modèle ne voit jamais à l’entraînement.</p>
+        <p>Les signaux du modèle sont présentés comme des indices, pas des faits. Gemini rédige l’explication dans tous les cas.</p>
+      </div>
+      <div class="rv" style="--d:.1s">
+        <h3>Score F1 sur les 68 messages mis de côté</h3>
+        <table class="f1">
+          <thead><tr><th scope="col">Signal</th><th scope="col">Sans données ajoutées</th><th scope="col">Modèle en ligne</th></tr></thead>
+          <tbody>
+            <tr><td>Sens caché</td><td class="n">0,873</td><td class="n">0,857</td></tr>
+            <tr><td>Réponse rapide attendue</td><td class="n">0,640</td><td class="n">0,750</td></tr>
+            <tr><td>Contient une expression</td><td class="n">0,512</td><td class="n">0,692</td></tr>
+          </tbody>
+        </table>
+        <p class="codecap" style="margin-top:10px">Le « modèle en ligne » ajoute 162 messages de style clavardage, courriels plus longs et sosies aux 225 messages d’entraînement d’origine.</p>
+        <h3 style="margin-top:26px">Une expérience qui n’a pas marché</h3>
+        <p>J’ai essayé d’ajouter 1 200 messages étiquetés par une machine, tirés d’un jeu de conversations public sous licence Apache. Aucun des quatre mélanges testés n’a aidé, parce que ces textes n’ont presque aucune formulation indirecte. Le modèle en ligne ne les utilise donc pas.</p>
+        <p>À la place, les utilisateurs peuvent partager un seul message avec des étiquettes qu’ils confirment eux-mêmes, pour aider le modèle à apprendre. C’est facultatif, un message à la fois, et on peut le supprimer dans les Paramètres.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="privacy">
+    <div class="wrap">
+      <div class="narrow rv" style="margin-left:0">
+        <div class="kicker">Confidentialité et garde-fous</div>
+        <h2>On y colle des conversations privées. Il faut les traiter ainsi.</h2>
+      </div>
+      <div class="decisions">
+        <article class="dec rv">
+          <div class="q">Rien de conservé</div>
+          <h3>Le message n’est jamais conservé</h3>
+          <p>Le message collé n’est jamais écrit dans la base de données ni dans les journaux. Les journaux d’accès sont désactivés, et les erreurs n’enregistrent que leur type. L’historique facultatif garde l’analyse, pas l’original.</p>
+        </article>
+        <article class="dec rv" style="--d:.08s">
+          <div class="q">Captures d’écran</div>
+          <h3>Nettoyées dans votre navigateur</h3>
+          <p>Les images sont réduites et réencodées avant de quitter votre appareil, ce qui retire les métadonnées comme l’emplacement. Le serveur vérifie que le fichier est vraiment une image, l’utilise une fois et ne la garde qu’en mémoire.</p>
+        </article>
+        <article class="dec rv">
+          <div class="q">Verrouillé</div>
+          <h3>Chacun ne voit que ses données</h3>
+          <p>Les règles Firestore ne permettent à chaque utilisateur d’accéder qu’à ses propres dossiers, et une vérification de bout en bout confirme qu’un autre compte ne peut pas les lire. Supprimer votre compte efface tout, y compris les messages partagés pour l’entraînement.</p>
+        </article>
+        <article class="dec rv" style="--d:.08s">
+          <div class="q">Clair sur l’IA</div>
+          <h3>Chaque résultat dit qui l’a écrit</h3>
+          <p>Chaque résultat rédigé par l’IA porte une courte mention « Rédigé par l’IA (Google Gemini) » qui renvoie à une politique d’IA en langage clair, avec une politique de confidentialité et des conditions d’utilisation.</p>
+        </article>
+        <article class="dec rv">
+          <div class="q">Usage équitable</div>
+          <h3>Des limites qui s’expliquent</h3>
+          <p>Chaque personne a droit à 15 requêtes d’IA par jour, et une requête échouée est rendue. Quand le quota Gemini commun est épuisé, l’appli indique l’heure de remise à zéro, dans votre fuseau horaire, plutôt que d’échouer sans explication.</p>
+        </article>
+        <article class="dec rv" style="--d:.08s">
+          <div class="q">Accessible</div>
+          <h3>Trois modes visuels, lecture à voix haute</h3>
+          <p>Les modes standard, contraste élevé et faible stimulation respectent tous le contraste WCAG AA, et axe-core les vérifie à chaque intégration. Les analyses peuvent être lues à voix haute par la voix de votre navigateur, donc rien ne quitte l’appareil.</p>
+        </article>
+      </div>
+      <div class="two" style="margin-top:40px">
+        <figure class="rv" style="margin:0"><button class="zoom" type="button" data-cap="Paramètres : tout est facultatif"><span class="frame tall" style="display:block"><span class="bar"><i></i><i></i><i></i><span>Paramètres</span></span><img src="../img/ccp/settings.webp" width="1100" height="1389" alt="Paramètres : préférences, mode visuel, historique et contrôle des données" loading="lazy"></span></button></figure>
+        <figure class="rv" style="margin:0;--d:.1s"><button class="zoom" type="button" data-cap="Le thème contraste élevé"><span class="frame tall" style="display:block"><span class="bar"><i></i><i></i><i></i><span>Contraste élevé</span></span><img src="../img/ccp/high-contrast.webp" width="1100" height="2125" alt="Une analyse en thème contraste élevé" loading="lazy"></span></button></figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="alt" id="quality">
+    <div class="wrap">
+      <div class="narrow rv" style="margin-left:0">
+        <div class="kicker">Tests</div>
+        <h2>Tester une appli qui parle à une IA.</h2>
+        <p class="lead">Les réponses d’une IA changent d’une exécution à l’autre, alors les tests sont séparés : les vérifications prévisibles roulent à chaque envoi, et celles contre le vrai Gemini sont lancées à la main.</p>
+      </div>
+      <div class="suites">
+        <div class="suite rv" style="--c:var(--ocean)"><b>45</b><h3>Tests back-end</h3><p>pytest, avec Firebase et Gemini remplacés par des imitations, y compris la gestion des quotas et des nouvelles tentatives</p></div>
+        <div class="suite rv" style="--c:var(--blue);--d:.06s"><b>39</b><h3>Vérifications de bout en bout</h3><p>La vraie appli et la vraie API dans Chrome sans interface, avec les émulateurs Firebase locaux, de l’inscription à la suppression du compte</p></div>
+        <div class="suite rv" style="--c:var(--terra);--d:.12s"><b>17</b><h3>Évaluations de requêtes</h3><p>Des messages difficiles envoyés au vrai Gemini, avec des vérifications automatiques des réponses</p></div>
+      </div>
+      <p class="example rv"><b>Une doublure sûre :</b> les tests de bout en bout remplacent Gemini par une imitation prévisible, et l’API refuse de l’utiliser si les deux émulateurs Firebase ne sont pas configurés : elle ne peut donc jamais s’activer en production.</p>
+    </div>
+  </section>
+
+  <section id="next">
+    <div class="narrow">
+      <div class="rv">
+        <div class="kicker">Limites connues et suite</div>
+        <h2>Gratuit, pour l’instant.</h2>
+        <p class="lead">Tout tourne sur des offres gratuites, ce qui détermine ce qu’il peut faire aujourd’hui.</p>
+      </div>
+      <ul class="limits rv">
+        <li><b>Un petit quota d’IA partagé</b><span>L’offre gratuite de Gemini permet environ 20 requêtes par jour et par modèle, pour tout le monde. Les requêtes identiques dans l’heure sont servies depuis la mémoire pour l’étirer.</span></li>
+        <li><b>Confidentialité de l’offre gratuite</b><span>Avec l’offre gratuite, Google peut utiliser le texte soumis pour améliorer ses produits. La politique de confidentialité le dit; une offre payante serait la bonne étape avant qu’on s’y fie pour des messages privés.</span></li>
+        <li><b>Un serveur qui s’endort</b><span>L’API tourne dans Docker sur l’offre gratuite de Render, qui s’endort après 15 minutes d’inactivité. Une action GitHub planifiée l’appelle toutes les 10 minutes pour qu’elle reste rapide. La même image est prête pour Google Cloud Run.</span></li>
+        <li><b>Plus de vrais messages</b><span>Le signal d’expressions est le plus faible. Il lui faut plus de vrais messages indirects, et c’est à cela que sert le partage facultatif.</span></li>
+        <li><b>L’extension dans la boutique</b><span>Le paquet, les captures et le texte de la fiche pour le Chrome Web Store sont prêts à être soumis.</span></li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<section class="end">
+  <div class="wrap">
+    <h2 class="rv">Essayez-le avec un message difficile.</h2>
+    <p class="rv">La démo ne demande aucun compte et n’envoie rien nulle part. L’appli complète est gratuite, avec une limite quotidienne (en anglais).</p>
+    <div class="ctas rv">
+      <a class="btn" href="https://comm-copilot.web.app/" target="_blank" rel="noopener"><svg class="i"><use href="#i-ext"/></svg>Essayer</a>
+      <a class="btn ghost" href="https://comm-copilot.web.app/demo/" target="_blank" rel="noopener"><svg class="i"><use href="#i-ext"/></svg>Démo</a>
+      <a class="btn ghost" href="campuscore-fr.html"><svg class="i"><use href="#i-doc"/></svg>Suivant : étude de cas CampusCore</a>
+      <a class="btn ghost" href="../#work"><svg class="i"><use href="#i-back"/></svg>Retour au portfolio</a>
+    </div>
+  </div>
+</section>
+<footer><div class="wrap"><span>© 2026 Ted Sá</span><a href="../">unnotedme.github.io/portfolio</a></div></footer>
+
+<dialog class="lb" id="lb" aria-label="Capture d’écran">
+  <form method="dialog"><button type="submit" aria-label="Fermer">×</button></form>
+  <img id="lbImg" alt="">
+  <p id="lbCap"></p>
+</dialog>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* reveal */
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), {threshold:.1});
+document.querySelectorAll('.rv').forEach(el => el.closest('.hero') && !el.closest('.stats') ? setTimeout(() => el.classList.add('in'), 60) : io.observe(el));
+
+/* count up */
+const cio = new IntersectionObserver(es => es.forEach(e => {
+  if (!e.isIntersecting) return; cio.unobserve(e.target);
+  const el = e.target, n = +el.dataset.n; if (still || !n) return;
+  const t0 = performance.now();
+  const step = t => { const k = Math.min((t - t0) / 1100, 1); el.textContent = Math.round(n * (1 - (1 - k) ** 3)); if (k < 1) requestAnimationFrame(step); };
+  el.textContent = 0; requestAnimationFrame(step);
+}), {threshold:.6});
+document.querySelectorAll('[data-n]').forEach(el => cio.observe(el));
+
+/* reading progress + current section */
+const bar = $('#progress'), links = [...document.querySelectorAll('.toc a')];
+const secs = links.map(a => document.querySelector(a.getAttribute('href')));
+let tick = false;
+const onScroll = () => {
+  tick = false;
+  const h = document.documentElement.scrollHeight - innerHeight;
+  bar.style.transform = `scaleX(${h > 0 ? scrollY / h : 0})`;
+  let cur = -1; secs.forEach((s, i) => { if (s && s.getBoundingClientRect().top < innerHeight * .35) cur = i; });
+  links.forEach((a, i) => a.classList.toggle('on', i === cur));
+};
+addEventListener('scroll', () => { if (!tick) { tick = true; requestAnimationFrame(onScroll); } }, {passive:true});
+onScroll();
+
+/* language switch: remember the choice for the whole site */
+$('#lang').addEventListener('click', e => { try { localStorage.setItem('ts-lang', e.currentTarget.dataset.set); } catch (err) {} e.currentTarget.href += location.hash; });
+
+/* screenshot lightbox */
+const lb = $('#lb'), lbImg = $('#lbImg'), lbCap = $('#lbCap');
+document.querySelectorAll('button.zoom').forEach(b => b.addEventListener('click', () => {
+  const img = b.querySelector('img');
+  lbImg.src = img.src; lbImg.alt = img.alt; lbCap.textContent = b.dataset.cap || '';
+  lb.showModal();
+}));
+lb.addEventListener('click', e => { if (e.target === lb) lb.close(); });
+}
+</script>
+</body>
+</html>
