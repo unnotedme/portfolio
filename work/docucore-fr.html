@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Étude de cas DocuCore · Ted Sá</title>
+<meta name="description" content="Comment Ted Sá a conçu et réalisé DocuCore, un système de gestion documentaire qui classe les documents étudiants, les achemine au bon bureau et les fait passer par des flux d’approbation audités.">
+<link rel="canonical" href="https://unnotedme.github.io/portfolio/work/docucore-fr.html">
+<link rel="alternate" hreflang="en" href="https://unnotedme.github.io/portfolio/work/docucore.html">
+<link rel="alternate" hreflang="fr" href="https://unnotedme.github.io/portfolio/work/docucore-fr.html">
+<script>try{if(localStorage.getItem('ts-lang')==='en')location.replace('docucore.html'+location.hash)}catch(e){}</script>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<meta name="theme-color" content="#fde6d8">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://unnotedme.github.io/portfolio/work/docucore-fr.html">
+<meta property="og:locale" content="fr_CA">
+<meta property="og:title" content="DocuCore : chaque document étudiant, entre les bonnes mains">
+<meta property="og:description" content="Acheminement automatique, flux d’approbation, contrôle d’accès et piste d’audit. Une étude de cas de Ted Sá.">
+<meta property="og:image" content="https://unnotedme.github.io/portfolio/img/docucore.webp">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "CreativeWork", "name": "DocuCore", "about": "Système de gestion documentaire", "inLanguage": "fr", "url": "https://unnotedme.github.io/portfolio/work/docucore-fr.html", "author": {"@type": "Person", "name": "Ted Sá", "url": "https://unnotedme.github.io/portfolio/"}, "programmingLanguage": ["Python", "TypeScript", "SQL"], "codeRepository": "https://github.com/unnotedme/docucore"}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap"></noscript>
+<style>
+:root{
+  color-scheme:light;
+  --bg:#fffdf8; --ink:#1c2a48; --mute:#56637f; --line:#e8e4da;
+  --ocean:#b8532b; --sky:#e9875c; --tint:#fde6d8; --blob:#ffc4a3; --blue:#2f5bd8; --sand2:#fdf3dc;
+  --terra:#d8744a; --gum:#3f9168; --jac:#8a6cc8; --butter:#f6cf5f;
+  --r:22px; --ease:cubic-bezier(.2,.8,.2,1);
+}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:90px;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 "Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+a{color:inherit}
+img{display:block;max-width:100%;height:auto}
+:focus-visible{outline:3px solid var(--butter);outline-offset:3px;border-radius:6px}
+svg.i{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.wrap{width:min(100% - 36px,1120px);margin-inline:auto}
+.narrow{width:min(100% - 36px,760px);margin-inline:auto}
+h1,h2,h3{margin:0;font-weight:800;letter-spacing:-.025em;line-height:1.08}
+h2{font-size:clamp(30px,4.2vw,44px);margin-bottom:18px}
+h3{font-size:21px;margin-bottom:8px}
+p{margin:0 0 16px}
+.kicker{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:15px;color:var(--ocean);margin-bottom:12px}
+.kicker::before{content:"";width:22px;height:4px;border-radius:4px;background:currentColor}
+.lead{font-size:clamp(18px,1.7vw,20px);color:var(--mute)}
+code,pre{font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace}
+:not(pre)>code{overflow-wrap:anywhere;font-size:.86em;background:#fbeee6;color:#8a3a1c;padding:2px 6px;border-radius:6px}
+
+/* reveal */
+.rv{opacity:0;transform:translateY(28px);transition:opacity .7s var(--ease),transform .7s var(--ease);transition-delay:var(--d,0s)}
+.rv.in{opacity:1;transform:none}
+
+/* nav */
+.nav{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:20;width:min(100% - 24px,1120px);display:flex;align-items:center;gap:10px;padding:8px 8px 8px 18px;border-radius:999px;background:rgba(255,255,255,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 6px 24px rgba(28,42,72,.08)}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;text-decoration:none;font-size:18px;white-space:nowrap}
+.logo i{width:28px;height:28px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffe9a0,var(--butter) 60%,var(--terra))}
+.toc{display:flex;gap:2px;margin-left:auto}
+.toc a{white-space:nowrap;padding:8px 12px;border-radius:999px;text-decoration:none;font-weight:600;font-size:14.5px;color:var(--mute);transition:background .2s,color .2s}
+.toc a:hover,.toc a.on{background:#fff;color:var(--ink)}
+.btn{display:inline-flex;align-items:center;gap:9px;padding:12px 20px;min-height:46px;border-radius:999px;font-weight:700;font-size:15.5px;text-decoration:none;background:var(--ink);color:#fff;transition:transform .25s var(--ease),box-shadow .25s;white-space:nowrap}
+.btn:hover{transform:translateY(-3px);box-shadow:0 12px 26px rgba(28,42,72,.2)}
+.btn.lite{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1px rgba(28,42,72,.12)}
+.btn.blue{background:var(--ocean)}
+.btn.sm{padding:8px 16px;min-height:42px;font-size:14.5px}
+.lang{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:42px;padding:0 12px;border-radius:999px;font-weight:700;font-size:14px;text-decoration:none;color:var(--ink);background:rgba(255,255,255,.85);box-shadow:inset 0 0 0 1px rgba(28,42,72,.12)}
+.lang:hover{background:#fff}
+@media(max-width:1060px){.toc{display:none}.nav .lang{margin-left:auto}}
+.progress{position:fixed;top:0;left:0;height:3px;z-index:30;background:linear-gradient(90deg,var(--sky),var(--ocean),var(--jac));transform-origin:0 50%;transform:scaleX(0);width:100%}
+
+/* hero */
+.hero{position:relative;overflow:hidden;background:linear-gradient(180deg,var(--tint),#fff3ea 70%,var(--bg));padding:130px 0 60px}
+.hero::before{content:"";position:absolute;width:620px;height:620px;border-radius:50%;background:var(--blob);opacity:.45;right:-180px;top:-160px}
+.hero .wrap{position:relative}
+.crumb{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:14.5px;color:var(--ocean);text-decoration:none;margin-bottom:18px}
+.crumb:hover{text-decoration:underline}
+.tag{display:inline-block;font-weight:700;font-size:14px;padding:5px 12px;border-radius:999px;background:#fff;color:var(--ocean);margin-bottom:14px}
+.hero h1{font-size:clamp(46px,8vw,96px);letter-spacing:-.04em}
+.hero .lead{max-width:40ch;margin:16px 0 26px}
+.hero .ctas{display:flex;flex-wrap:wrap;gap:12px}
+.meta{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:44px 0 0;padding:0;list-style:none}
+.meta li{background:rgba(255,255,255,.75);border-radius:16px;padding:14px 18px}
+.meta b{display:block;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);margin-bottom:2px}
+.meta span{font-weight:600;font-size:15.5px;line-height:1.45;display:block}
+@media(max-width:820px){.meta{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.showcase{position:relative;margin-top:44px;padding-right:90px}
+.frame{border-radius:16px;background:#fff;box-shadow:0 34px 70px -22px rgba(28,42,72,.38),0 0 0 1px rgba(28,42,72,.06);overflow:hidden}
+.bar{display:flex;align-items:center;gap:7px;padding:10px 14px;background:#f3f1ec}
+.bar i{width:11px;height:11px;border-radius:50%;background:#e0574c}.bar i:nth-child(2){background:#f6c34f}.bar i:nth-child(3){background:#5fae84}
+.bar span{margin-left:10px;flex:1;background:#fff;border-radius:8px;padding:3px 12px;font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.phone{position:absolute;right:0;bottom:-26px;width:min(26%,210px);border-radius:28px;padding:7px;background:#1c2a48;box-shadow:0 30px 60px -18px rgba(28,42,72,.5)}
+.phone img{border-radius:22px}
+@media(max-width:640px){.showcase{padding-right:46px}.phone{width:34%}}
+
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:70px}
+.stat{border-radius:var(--r);padding:22px;color:#fff;position:relative;overflow:hidden}
+.stat::after{content:"";position:absolute;right:-24px;top:-24px;width:84px;height:84px;border-radius:50%;background:rgba(255,255,255,.18)}
+.stat b{display:block;font-size:clamp(40px,4.6vw,54px);line-height:1;font-weight:800;letter-spacing:-.04em;margin-bottom:6px}
+.stat span{font-weight:600;font-size:15px;line-height:1.4;display:block}
+.stat:nth-child(1){background:var(--ocean)}.stat:nth-child(2){background:var(--terra)}.stat:nth-child(3){background:var(--gum)}.stat:nth-child(4){background:var(--jac)}
+@media(max-width:820px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* sections */
+section{padding:clamp(70px,9vw,110px) 0}
+.alt{background:linear-gradient(var(--bg),var(--sand2) 10%,var(--sand2) 90%,var(--bg))}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,5vw,64px);align-items:start}
+@media(max-width:860px){.two{grid-template-columns:1fr}}
+.roles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:8px}
+.role{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.role b{display:block;font-size:16px}
+.role span{font-size:14.5px;color:var(--mute);line-height:1.5;display:block}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;vertical-align:1px}
+
+/* trace diagram */
+.trace{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:26px 0 8px;padding:0;list-style:none;counter-reset:t}
+.trace li{position:relative;background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;counter-increment:t}
+.trace li::before{content:counter(t);display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--tint);color:var(--ocean);font-weight:800;font-size:14px;margin-bottom:8px}
+.trace li:not(:last-child)::after{content:"";position:absolute;right:-12px;top:30px;width:12px;height:2px;background:var(--blob)}
+.trace b{display:block;font-size:15.5px}
+.trace code{display:inline-block;margin-top:6px}
+.trace span{font-size:14px;color:var(--mute);display:block;line-height:1.5}
+@media(max-width:820px){.trace{grid-template-columns:1fr 1fr}.trace li::after{display:none}}
+
+pre{margin:0;background:#16203a;color:#dbe4ff;border-radius:16px;padding:18px 20px;font-size:13.5px;line-height:1.65;overflow-x:auto;box-shadow:0 20px 40px -24px rgba(28,42,72,.5)}
+pre .k{color:#8fb4ff}pre .s{color:#ffd48a}pre .c{color:#7f8db0;font-style:italic}pre .n{color:#9fe0c4}
+.codecap{font-size:14px;color:var(--mute);margin:10px 4px 0}
+
+/* decisions */
+.decisions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:30px}
+.dec{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:22px 22px 20px;display:flex;flex-direction:column}
+.dec .q{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--terra);margin-bottom:6px}
+.dec p{font-size:15.5px;color:#3b4763;margin-bottom:14px}
+.dec pre{margin-top:auto;font-size:12.5px;padding:14px 16px}
+@media(max-width:860px){.decisions{grid-template-columns:1fr}}
+
+/* rules list */
+.checks{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:10px}
+.checks li{display:flex;gap:12px;align-items:flex-start;font-size:16px}
+.checks li code{flex:none;margin-top:2px}
+
+/* gallery */
+.feature{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:clamp(24px,4vw,54px);align-items:center;margin-top:56px}
+.feature.flip{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}
+.feature.flip .txt{order:2}
+.feature .txt p{color:#3b4763}
+@media(max-width:860px){.feature,.feature.flip{grid-template-columns:1fr}.feature.flip .txt{order:0}}
+button.zoom{all:unset;display:block;cursor:zoom-in;border-radius:16px}
+button.zoom:focus-visible{outline:3px solid var(--butter);outline-offset:4px}
+
+/* a11y */
+.phones{display:flex;gap:16px;justify-content:center}
+.phones .phone{position:static;width:min(46%,220px)}
+
+/* tests */
+.suites{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:26px}
+.suite{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:22px}
+.suite b{display:block;font-size:44px;line-height:1;font-weight:800;letter-spacing:-.04em;color:var(--c)}
+.suite h3{margin:10px 0 6px;font-size:18px}
+.suite p{font-size:15px;color:var(--mute);margin:0}
+@media(max-width:760px){.suites{grid-template-columns:1fr}}
+
+/* limits */
+.limits{list-style:none;padding:0;margin:20px 0 0;display:grid;gap:12px}
+.limits li{background:#fff;border:1px solid var(--line);border-left:4px solid var(--butter);border-radius:12px;padding:14px 18px;font-size:16px}
+.limits b{display:block}
+
+/* end */
+.end{background:linear-gradient(160deg,#b8532b,#c4603a 45%,#8a6cc8);color:#fff;text-align:center;padding:clamp(80px,10vw,120px) 0}
+.end h2{color:#fff;max-width:16ch;margin:0 auto 14px}
+.end p{color:#e3e8ff;max-width:50ch;margin:0 auto 28px}
+.end .ctas{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.end .btn{background:#fff;color:var(--ink)}
+.end .btn.ghost{background:rgba(255,255,255,.14);color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.4)}
+footer{padding:26px 0;font-size:14.5px;color:var(--mute)}
+footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+
+/* lightbox */
+dialog.lb{border:0;padding:0;background:transparent;max-width:min(96vw,1300px);width:100%}
+dialog.lb::backdrop{background:rgba(16,22,40,.82)}
+dialog.lb img{border-radius:14px;width:100%;box-shadow:0 30px 80px rgba(0,0,0,.4)}
+dialog.lb p{color:#fff;text-align:center;margin:12px 0 0;font-weight:600}
+dialog.lb button{position:absolute;top:-6px;right:-6px;width:44px;height:44px;border-radius:50%;border:0;background:#fff;color:var(--ink);font-size:24px;line-height:1;cursor:pointer}
+
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .rv{opacity:1;transform:none;transition:none}
+  .btn{transition:none}.btn:hover{transform:none}
+  .progress{display:none}
+}
+@media print{
+  @page{margin:16mm 14mm}
+  body{font-size:11pt;background:#fff}
+  .nav,.progress,.end .ctas,dialog,.hero::before,.lang{display:none!important}
+  .rv{opacity:1!important;transform:none!important}
+  *{box-shadow:none!important}
+  .hero{padding:0 0 8mm;background:none}
+  section{padding:8mm 0}
+  .alt,.end{background:none!important;color:#111;text-align:left}
+  .end h2,.end p{color:#111;margin-left:0}
+  .stat{background:none!important;color:#111;border:1px solid #ddd}
+  .stat::after{display:none}
+  pre{background:#f5f5f5;color:#111;border:1px solid #ddd;white-space:pre-wrap}
+  pre .k,pre .s,pre .c,pre .n{color:#111}
+  .dec,.suite,.feature,.trace li,.limits li,figure{break-inside:avoid}
+  .showcase .phone{display:none}.showcase{padding-right:0}
+  a[href^="http"]::after{content:" (" attr(href) ")";font-size:9pt;font-weight:400}
+  .btn{background:none!important;color:#111!important;padding:0;min-height:0}
+}
+
+/* DocuCore extras */
+.flow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:26px 0 8px;padding:0;list-style:none;counter-reset:t}
+.flow li{position:relative;background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;counter-increment:t}
+.flow li::before{content:counter(t);display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--tint);color:var(--ocean);font-weight:800;font-size:14px;margin-bottom:8px}
+.flow li:not(:last-child)::after{content:"";position:absolute;right:-12px;top:30px;width:12px;height:2px;background:var(--blob)}
+.flow b{display:block;font-size:15.5px;line-height:1.35;margin-bottom:4px}
+.flow span{font-size:14px;color:var(--mute);display:block;line-height:1.5}
+.flow li.alt{background:#fffaf6;border-style:dashed}
+@media(max-width:900px){.flow{grid-template-columns:1fr 1fr}.flow li::after{display:none}}
+@media(max-width:480px){.flow{grid-template-columns:1fr}}
+.example{margin-top:22px;background:#fff;border:1px solid var(--line);border-left:4px solid var(--ocean);border-radius:12px;padding:14px 18px;font-size:16px}
+.states{display:grid;grid-template-columns:auto auto 1fr;gap:10px 14px;align-items:center;margin:20px 0 6px;font-size:14.5px}
+.st{display:inline-flex;align-items:center;justify-content:center;padding:8px 14px;border-radius:999px;font-weight:700;white-space:nowrap;background:#fff;border:2px solid var(--c,var(--line));color:var(--c,var(--ink))}
+.arrow{color:var(--mute);font-weight:600;white-space:nowrap}
+.states .note{color:var(--mute);font-size:14px;line-height:1.45}
+@media(max-width:560px){.states{grid-template-columns:1fr;gap:6px}.states .st{justify-self:start}.states .arrow{padding-left:14px}.states .st:nth-child(3n){margin-bottom:10px}}
+.tall img{aspect-ratio:1200/1150;object-fit:cover;object-position:top}
+.stack{display:grid;gap:8px;margin:26px 0 0;padding:0;list-style:none;max-width:560px}
+.stack li{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:15px}
+.stack li b{flex:none;min-width:120px;font-size:14px}
+.stack li:not(:last-child){position:relative}
+.stack li:not(:last-child)::after{content:"↓";position:absolute;left:24px;bottom:-17px;color:var(--ocean);font-weight:800;font-size:14px;z-index:1}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5M11 18l-6-6 6-6"/></symbol>
+  <symbol id="i-ext" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
+  <symbol id="i-gh" viewBox="0 0 24 24"><path d="M9 19c-4 1.5-4-2-6-2.5M15 21v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12 12 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></symbol>
+  <symbol id="i-doc" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></symbol>
+</svg>
+<div class="progress" id="progress" aria-hidden="true"></div>
+
+<nav class="nav" aria-label="Étude de cas">
+  <a class="logo" href="../"><i aria-hidden="true"></i>Ted Sá</a>
+  <div class="toc">
+    <a href="#problem">Problème</a><a href="#routing">Acheminement</a><a href="#workflow">Approbation</a><a href="#trust">Sécurité</a><a href="#demo">Démo</a><a href="#next">La suite</a>
+  </div>
+  <a class="lang" id="lang" href="docucore.html" hreflang="en" lang="en" data-set="en" aria-label="EN: view this page in English">EN</a>
+  <a class="btn sm" href="../#work"><svg class="i"><use href="#i-back"/></svg>Tous les projets</a>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <a class="crumb rv" href="../#work"><svg class="i"><use href="#i-back"/></svg>Portfolio · Projets choisis</a>
+    <div class="rv" style="--d:.05s"><span class="tag">Étude de cas · Gestion documentaire</span></div>
+    <h1 class="rv" style="--d:.1s">DocuCore</h1>
+    <p class="lead rv" style="--d:.15s">La gestion documentaire pour les services aux étudiants, inspirée d’OnBase. Téléversez un fichier : DocuCore détermine ce que c’est, l’envoie au bureau qui s’en occupe et le fait passer par un flux d’approbation, en consignant chaque étape.</p>
+    <div class="ctas rv" style="--d:.2s">
+      <a class="btn blue" href="https://unnotedme.github.io/docucore/" target="_blank" rel="noopener"><svg class="i"><use href="#i-ext"/></svg>Essayer la démo</a>
+      <a class="btn lite" href="https://github.com/unnotedme/docucore" target="_blank" rel="noopener"><svg class="i"><use href="#i-gh"/></svg>Code sur GitHub</a>
+    </div>
+    <ul class="meta rv" style="--d:.25s">
+      <li><b>Rôle</b><span>Conception, back-end, moteur d’acheminement, interface et tests</span></li>
+      <li><b>Année</b><span>2026</span></li>
+      <li><b>Technologies</b><span>Python, FastAPI, SQLAlchemy 2, PostgreSQL, React 19</span></li>
+      <li><b>Utilisateurs</b><span>Étudiants, réviseurs de six services, et administrateurs</span></li>
+    </ul>
+    <div class="showcase rv" style="--d:.3s">
+      <div class="frame"><div class="bar"><i></i><i></i><i></i><span>unnotedme.github.io/docucore</span></div>
+        <img src="../img/docucore.webp" width="1100" height="688" alt="Le tableau de bord DocuCore d’un réviseur du Bureau du registraire : documents à réviser, en retard, avec modifications demandées, approuvés et refusés, au-dessus d’une file de révision" fetchpriority="high"></div>
+      <div class="phone"><img src="../img/dc/mobile-menu.webp" width="420" height="909" alt="DocuCore sur un téléphone, avec le menu de navigation ouvert" loading="lazy"></div>
+    </div>
+    <div class="stats">
+      <div class="stat rv"><b data-n="6">6</b><span>services, chaque document acheminé automatiquement au bon</span></div>
+      <div class="stat rv" style="--d:.08s"><b data-n="18">18</b><span>tests back-end, exécutés sur SQLite et PostgreSQL</span></div>
+      <div class="stat rv" style="--d:.16s"><b data-n="22">22</b><span>combinaisons de pages, thèmes et rôles vérifiées avec axe</span></div>
+      <div class="stat rv" style="--d:.24s"><b data-n="0">0</b><span>serveur nécessaire : la démo exécute Python dans votre navigateur</span></div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section id="problem">
+    <div class="wrap two">
+      <div class="rv">
+        <div class="kicker">Le problème</div>
+        <h2>Chaque document a son bureau. Le trouver, c’est le plus difficile.</h2>
+        <p class="lead">Relevés de notes, formulaires d’aide financière, documents d’immigration, demandes d’admission, demandes de mesures d’adaptation : les services aux étudiants reçoivent tout cela, souvent dans la même boîte.</p>
+        <p>Chacun doit arriver au bureau qui s’en charge, être révisé par le bon nombre de personnes et laisser une trace de qui a décidé quoi. Quand tout se fait à la main, les documents restent dans la mauvaise file, des approbations se perdent et personne ne peut dire ce qu’il est advenu d’un dossier. DocuCore rend l’acheminement automatique et l’historique impossible à perdre.</p>
+      </div>
+      <div class="rv" style="--d:.1s">
+        <h3>Trois rôles, strictement séparés</h3>
+        <div class="roles">
+          <div class="role"><b><span class="dot" style="background:var(--blue)"></span>Étudiants</b><span>Téléversent leurs propres documents et suivent leur progression</span></div>
+          <div class="role"><b><span class="dot" style="background:var(--terra)"></span>Personnel des services</b><span>Révisent seulement ce qui est acheminé à leur service : approuver, refuser ou demander des modifications</span></div>
+          <div class="role"><b><span class="dot" style="background:var(--jac)"></span>Administrateurs</b><span>Gèrent les types de documents, les règles d’acheminement et les services, et consultent la piste d’audit</span></div>
+          <div class="role"><b><span class="dot" style="background:var(--gum)"></span>Six services</b><span>Registraire, Aide financière, Admissions, Étudiants internationaux, Soutien aux personnes handicapées, École des études supérieures</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="alt" id="routing">
+    <div class="wrap">
+      <div class="narrow rv" style="margin-left:0">
+        <div class="kicker">Le moteur d’acheminement</div>
+        <h2>Du téléversement au bon bureau, en cinq étapes.</h2>
+        <p class="lead">C’était le défi le plus intéressant. Chaque téléversement passe par le même processus, et chaque décision est enregistrée avec une raison en langage clair.</p>
+      </div>
+      <ol class="flow rv">
+        <li><b>Classer</b><span>Utiliser le type choisi, ou le détecter à partir des mots-clés du titre, du nom de fichier et du texte</span></li>
+        <li><b>Vérifier les règles</b><span>Les règles s’appliquent par priorité et peuvent porter sur le type, le programme ou le titre</span></li>
+        <li><b>Service par défaut</b><span>Si aucune règle ne correspond, le service propre au type de document</span></li>
+        <li class="alt"><b>Triage</b><span>Non classé? Il va au registraire, où un reclassement le réachemine</span></li>
+        <li><b>Échéance et alertes</b><span>Fixer une échéance selon le type, ouvrir une ronde d’approbation, aviser le service</span></li>
+      </ol>
+      <p class="example rv"><b>Exemple de règle :</b> un relevé de notes d’un étudiant <em>aux cycles supérieurs</em> va à l’École des études supérieures, pas au registraire. Les administrateurs gèrent les règles sur une page dédiée et peuvent tester l’acheminement à blanc avant d’enregistrer.</p>
+      <div class="two" style="margin-top:40px;align-items:center">
+        <figure class="rv" style="margin:0">
+<pre><span class="k">def</span> <span class="n">route</span>(db, doc_type, student, title):
+    rules = db.scalars(
+        select(RoutingRule)
+        .where(RoutingRule.is_active)
+        .order_by(RoutingRule.priority, RoutingRule.id))
+    <span class="k">for</span> rule <span class="k">in</span> rules:
+        <span class="k">if</span> _rule_matches(rule, doc_type, student, title):
+            <span class="k">return</span> RoutingDecision(rule.target_department, ...)
+    <span class="k">if</span> doc_type <span class="k">and</span> doc_type.default_department:
+        <span class="k">return</span> RoutingDecision(doc_type.default_department, ...)
+    <span class="k">return</span> RoutingDecision(fallback, <span class="s">"Unclassified document sent to triage"</span>)</pre>
+          <figcaption class="codecap">Le cœur de <code>services/routing.py</code>, légèrement abrégé.</figcaption>
+        </figure>
+        <div class="rv" style="--d:.1s">
+          <h3>Un classement explicable</h3>
+          <p>Chaque type de document a une liste de mots-clés, comme <code>fafsa</code>, <code>i-20</code> ou <code>transcript</code>. DocuCore note chaque type selon le nombre de mots trouvés, et deux correspondances suffisent pour un résultat fiable. Sous le seuil, le document va au triage plutôt que d’être deviné.</p>
+          <p>Le score de confiance et les mots-clés trouvés sont enregistrés avec le document, pour qu’un réviseur voie toujours <em>pourquoi</em> il est arrivé chez lui. La personne qui téléverse voit en direct où ira son fichier avant de l’envoyer.</p>
+        </div>
+      </div>
+      <figure class="rv" style="margin:44px 0 0">
+        <button class="zoom" type="button" data-cap="Règles d’acheminement et test à blanc, en thème sombre"><span class="frame" style="display:block"><span class="bar"><i></i><i></i><i></i><span>Acheminement</span></span><img src="../img/dc/routing.webp" width="1200" height="750" alt="Page d’acheminement en thème sombre : un test à blanc montre que le relevé d’un étudiant aux cycles supérieurs irait à l’École des études supérieures grâce à une règle de priorité 10" loading="lazy"></span></button>
+      </figure>
+    </div>
+  </section>
+
+  <section id="workflow">
+    <div class="wrap two" style="align-items:center">
+      <div class="rv">
+        <div class="kicker">Flux d’approbation</div>
+        <h2>Une machine à états, pas un libre-service.</h2>
+        <p class="lead">Chaque document suit le même chemin, et seuls certains passages sont permis à partir de chaque état.</p>
+        <div class="states" role="list" aria-label="États du flux">
+          <span class="st" role="listitem" style="--c:var(--ocean)">En révision</span><span class="arrow">→ approuver × N →</span><span class="st" role="listitem" style="--c:var(--gum)">Approuvé</span>
+          <span class="st" role="listitem" style="--c:var(--ocean)">En révision</span><span class="arrow">→ refuser →</span><span class="st" role="listitem" style="--c:#c0392b">Refusé</span>
+          <span class="st" role="listitem" style="--c:var(--ocean)">En révision</span><span class="arrow">→ demander des modifications →</span><span class="st" role="listitem" style="--c:var(--butter);color:#7a5a00">Modifications demandées</span>
+        </div>
+        <ul class="checks">
+          <li><code>N</code><span>Chaque type de document fixe combien de personnes <em>différentes</em> doivent l’approuver. Les demandes d’admission et de mesures d’adaptation en exigent deux.</span></li>
+          <li><code>motif</code><span>Refuser ou demander des modifications exige un commentaire, pour que l’étudiant sache toujours pourquoi.</span></li>
+          <li><code>v2</code><span>Une nouvelle version lance une nouvelle ronde d’approbation. Les approbations données à l’ancien fichier ne comptent plus.</span></li>
+          <li><code>fin</code><span>Approuvé et refusé sont des états finaux. Tout autre passage à partir de ceux-ci renvoie une erreur de conflit claire.</span></li>
+        </ul>
+      </div>
+      <figure class="rv" style="margin:0;--d:.1s">
+        <button class="zoom" type="button" data-cap="Le parcours d’un document : le formulaire de visa a été détecté automatiquement, un réviseur a demandé la page de signature manquante, et la copie signée est revenue en version 2"><span class="frame tall" style="display:block"><span class="bar"><i></i><i></i><i></i><span>Détail du document</span></span><img src="../img/dc/document-detail.webp" width="1200" height="1913" alt="Page de détail d’un renouvellement de formulaire I-20 : barre de progression à En révision, acheminé au Bureau des étudiants internationaux, boutons Approuver, Demander des modifications et Refuser, deux versions avec sommes de contrôle et l’historique du flux" loading="lazy"></span></button>
+        <figcaption class="codecap">Un formulaire de visa, détecté et acheminé automatiquement. Le réviseur a demandé une page de signature manquante, et la copie signée est revenue en version 2. Cliquez pour voir la page entière.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="alt" id="trust">
+    <div class="wrap">
+      <div class="narrow rv" style="margin-left:0">
+        <div class="kicker">Sécurité et dossiers</div>
+        <h2>Pensé pour des documents qu’on vous confie.</h2>
+        <p class="lead">Relevés de notes, déclarations de revenus, passeports et notes médicales sont sensibles. Ces décisions les gardent visibles pour les seules personnes qui en ont besoin, et rendent chaque changement traçable.</p>
+      </div>
+      <div class="decisions">
+        <article class="dec rv">
+          <div class="q">Accès selon le besoin</div>
+          <h3>Chaque document a sa portée</h3>
+          <p>Le personnel ne voit que les documents acheminés à son service, et les étudiants, que les leurs. Les administrateurs voient tout. La vérification s’applique à chaque requête, pas seulement dans le menu.</p>
+<pre><span class="k">def</span> <span class="n">can_view</span>(user, doc):
+    <span class="k">if</span> user.role == Role.ADMIN: <span class="k">return True</span>
+    <span class="k">if</span> user.role == Role.STAFF:
+        <span class="k">return</span> doc.department_id == user.department_id
+    <span class="k">if</span> user.role == Role.STUDENT:
+        <span class="k">return</span> doc.student_id == user.student_id</pre>
+        </article>
+        <article class="dec rv" style="--d:.08s">
+          <div class="q">Aucun sondage</div>
+          <h3>404 plutôt que 403</h3>
+          <p>Si vous demandez un document que vous n’avez pas le droit de voir, DocuCore répond qu’il n’existe pas. Une réponse « interdit » confirmerait que l’identifiant existe, et permettrait de repérer quels documents existent.</p>
+<pre><span class="c"># 404 rather than 403, so users cannot</span>
+<span class="c"># probe which document ids exist.</span>
+<span class="k">if</span> doc <span class="k">is None or not</span> can_view(user, doc):
+    <span class="k">raise</span> HTTPException(<span class="n">404</span>, <span class="s">"Document not found"</span>)</pre>
+        </article>
+        <article class="dec rv">
+          <div class="q">Chaque changement laisse une trace</div>
+          <h3>Piste d’audit en ajout seul</h3>
+          <p>Les connexions (y compris les échecs), téléversements, téléchargements, décisions du flux et changements de configuration sont enregistrés avec la personne et l’adresse IP. Chaque entrée est écrite dans la même transaction que le changement : l’un ne peut pas exister sans l’autre.</p>
+        </article>
+        <article class="dec rv" style="--d:.08s">
+          <div class="q">Rien n’est écrasé</div>
+          <h3>Versions immuables</h3>
+          <p>Chaque téléversement devient une nouvelle version inchangeable, avec sa taille, sa somme de contrôle SHA-256, son auteur et une note. On peut télécharger n’importe quelle version passée, et donc toujours voir exactement ce qui a été approuvé.</p>
+        </article>
+        <article class="dec rv">
+          <div class="q">Téléversements sûrs</div>
+          <h3>Vérifiés à l’entrée</h3>
+          <p>Les fichiers passent une liste d’extensions autorisées et une limite de taille avant d’être stockés. Les étudiants ne peuvent téléverser que pour eux-mêmes.</p>
+        </article>
+        <article class="dec rv" style="--d:.08s">
+          <div class="q">Des règles comme données</div>
+          <h3>Configurable sans code</h3>
+          <p>Types de documents, mots-clés, approbations requises, échéances et règles d’acheminement vivent tous dans la base de données. Les administrateurs les modifient à l’écran, et ces changements sont aussi audités.</p>
+        </article>
+      </div>
+      <figure class="rv" style="margin:40px 0 0">
+        <button class="zoom" type="button" data-cap="La piste d’audit"><span class="frame" style="display:block"><span class="bar"><i></i><i></i><i></i><span>Piste d’audit</span></span><img src="../img/dc/audit.webp" width="1200" height="750" alt="Piste d’audit avec des connexions, un refus de document avec le commentaire du réviseur et un événement d’acheminement automatique, chacun avec l’heure, la personne, l’événement, les détails et l’adresse IP" loading="lazy"></span></button>
+      </figure>
+    </div>
+  </section>
+
+  <section id="demo">
+    <div class="wrap two" style="align-items:center">
+      <div class="rv">
+        <div class="kicker">La démo en ligne</div>
+        <h2>Un vrai back-end Python, dans votre navigateur.</h2>
+        <p class="lead">GitHub Pages ne sert que des fichiers statiques : aucun serveur pour exécuter FastAPI. Plutôt que de simuler le back-end pour la démo, j’exécute le vrai dans le navigateur du visiteur avec Pyodide, Python compilé en WebAssembly.</p>
+        <p>Comme le même code tourne dans la démo et en production, chaque fonction du back-end apparaît automatiquement dans la démo. Le classement, les règles d’acheminement, les flux et la piste d’audit se comportent exactement comme sur un serveur.</p>
+        <p>À chaque envoi, GitHub Actions exécute les tests sur SQLite <em>et</em> PostgreSQL, compile l’interface, démarre le back-end sous Pyodide pour vérifier la connexion, le téléversement, l’acheminement et le téléchargement, et seulement ensuite déploie.</p>
+      </div>
+      <ol class="stack rv" style="--d:.1s">
+        <li><b>React 19</b><span>L’interface appelle <code>fetch('/api/…')</code> comme d’habitude</span></li>
+        <li><b>Pont fetch</b><span>Envoie ces appels à un Web Worker plutôt qu’au réseau</span></li>
+        <li><b>Pyodide</b><span>Python 3, compilé en WebAssembly, dans le worker</span></li>
+        <li><b>FastAPI</b><span>La vraie application DocuCore, appelée directement en ASGI</span></li>
+        <li><b>SQLite</b><span>Une base en mémoire, remplie de données de démo au chargement</span></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="alt" id="quality">
+    <div class="wrap two" style="align-items:center">
+      <div class="rv">
+        <div class="kicker">Accessibilité et thèmes</div>
+        <h2>Clair, sombre, et utilisable par tous.</h2>
+        <p class="lead">DocuCore vise le niveau WCAG 2.2 AA. Chaque paire de couleurs est vérifiée dans les deux thèmes, et un statut ne dépend jamais de la couleur seule : badges et échéances dépassées portent aussi un texte et une icône.</p>
+        <p>Le thème choisi (clair, sombre ou selon le système) s’applique avant le premier affichage, donc sans flash blanc. Le focus passe au titre de chaque nouvelle page, une zone dynamique annonce les résultats, et le menu sur téléphone retient le focus et se ferme avec Échap. axe-core ne relève aucune violation sur 22 combinaisons de page, de thème et de rôle.</p>
+      </div>
+      <figure class="rv" style="margin:0;--d:.1s">
+        <button class="zoom" type="button" data-cap="Paramètres : clair, sombre ou selon le système"><span class="frame" style="display:block"><span class="bar"><i></i><i></i><i></i><span>Paramètres</span></span><img src="../img/dc/settings.webp" width="1200" height="750" alt="Page Paramètres en thème sombre avec trois cartes de thème, Clair, Sombre (choisi) et Selon le système, chacune avec un aperçu" loading="lazy"></span></button>
+      </figure>
+    </div>
+  </section>
+
+  <section id="next">
+    <div class="narrow">
+      <div class="rv">
+        <div class="kicker">Limites connues et suite</div>
+        <h2>De la démo à la production.</h2>
+        <p class="lead">Le dépôt tient une liste de vérification pour la production. Voici les étapes que je franchirais avant que de vrais étudiants en dépendent.</p>
+      </div>
+      <ul class="limits rv">
+        <li><b>De vraies migrations</b><span>Le schéma est créé avec <code>create_all</code>. Des migrations Alembic permettraient de le faire évoluer en toute sécurité.</span></li>
+        <li><b>Un classement plus fin</b><span>La détection par mots-clés lit les titres, les noms de fichiers et les fichiers texte. Extraire le texte des PDF et des images numérisées lui permettrait d’en voir aussi le contenu.</span></li>
+        <li><b>Stockage et analyse</b><span>Déplacer les fichiers vers S3 ou Azure Blob, et analyser chaque téléversement contre les virus.</span></li>
+        <li><b>Tâches en arrière-plan</b><span>Envoyer les avis et les rappels de retard depuis un processus en arrière-plan plutôt que pendant la requête.</span></li>
+        <li><b>Un journal d’audit inviolable</b><span>Ajouter des politiques de conservation, et retirer les droits UPDATE et DELETE sur la table d’audit au niveau de la base de données.</span></li>
+        <li><b>Un test manuel au lecteur d’écran</b><span>Les vérifications automatiques sont propres, mais un test avec VoiceOver ou NVDA devrait précéder la mise en service.</span></li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<section class="end">
+  <div class="wrap">
+    <h2 class="rv">Essayez-le vous-même.</h2>
+    <p class="rv">La démo tourne entièrement dans votre navigateur. Choisissez un compte de démonstration à la connexion, téléversez un fichier et regardez où il va (en anglais).</p>
+    <div class="ctas rv">
+      <a class="btn" href="https://unnotedme.github.io/docucore/" target="_blank" rel="noopener"><svg class="i"><use href="#i-ext"/></svg>Démo en ligne</a>
+      <a class="btn ghost" href="https://github.com/unnotedme/docucore" target="_blank" rel="noopener"><svg class="i"><use href="#i-gh"/></svg>Code</a>
+      <a class="btn ghost" href="campuscore-fr.html"><svg class="i"><use href="#i-doc"/></svg>Suivant : étude de cas CampusCore</a>
+      <a class="btn ghost" href="../#work"><svg class="i"><use href="#i-back"/></svg>Retour au portfolio</a>
+    </div>
+  </div>
+</section>
+<footer><div class="wrap"><span>© 2026 Ted Sá</span><a href="../">unnotedme.github.io/portfolio</a></div></footer>
+
+<dialog class="lb" id="lb" aria-label="Capture d’écran">
+  <form method="dialog"><button type="submit" aria-label="Fermer">×</button></form>
+  <img id="lbImg" alt="">
+  <p id="lbCap"></p>
+</dialog>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* reveal */
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), {threshold:.1});
+document.querySelectorAll('.rv').forEach(el => el.closest('.hero') && !el.closest('.stats') ? setTimeout(() => el.classList.add('in'), 60) : io.observe(el));
+
+/* count up */
+const cio = new IntersectionObserver(es => es.forEach(e => {
+  if (!e.isIntersecting) return; cio.unobserve(e.target);
+  const el = e.target, n = +el.dataset.n; if (still || !n) return;
+  const t0 = performance.now();
+  const step = t => { const k = Math.min((t - t0) / 1100, 1); el.textContent = Math.round(n * (1 - (1 - k) ** 3)); if (k < 1) requestAnimationFrame(step); };
+  el.textContent = 0; requestAnimationFrame(step);
+}), {threshold:.6});
+document.querySelectorAll('[data-n]').forEach(el => cio.observe(el));
+
+/* reading progress + current section */
+const bar = $('#progress'), links = [...document.querySelectorAll('.toc a')];
+const secs = links.map(a => document.querySelector(a.getAttribute('href')));
+let tick = false;
+const onScroll = () => {
+  tick = false;
+  const h = document.documentElement.scrollHeight - innerHeight;
+  bar.style.transform = `scaleX(${h > 0 ? scrollY / h : 0})`;
+  let cur = -1; secs.forEach((s, i) => { if (s && s.getBoundingClientRect().top < innerHeight * .35) cur = i; });
+  links.forEach((a, i) => a.classList.toggle('on', i === cur));
+};
+addEventListener('scroll', () => { if (!tick) { tick = true; requestAnimationFrame(onScroll); } }, {passive:true});
+onScroll();
+
+/* language switch: remember the choice for the whole site */
+$('#lang').addEventListener('click', e => { try { localStorage.setItem('ts-lang', e.currentTarget.dataset.set); } catch (err) {} e.currentTarget.href += location.hash; });
+
+/* screenshot lightbox */
+const lb = $('#lb'), lbImg = $('#lbImg'), lbCap = $('#lbCap');
+document.querySelectorAll('button.zoom').forEach(b => b.addEventListener('click', () => {
+  const img = b.querySelector('img');
+  lbImg.src = img.src; lbImg.alt = img.alt; lbCap.textContent = b.dataset.cap || '';
+  lb.showModal();
+}));
+lb.addEventListener('click', e => { if (e.target === lb) lb.close(); });
+}
+</script>
+</body>
+</html>
