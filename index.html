@@ -155,6 +155,7 @@ section{padding:clamp(80px,11vw,130px) 0}
 .bar{display:flex;align-items:center;gap:6px;padding:10px 14px;background:#f4f2ec;border-bottom:1px solid #ebe7dd}
 .bar i{width:11px;height:11px;border-radius:50%;background:#e0574c}.bar i:nth-child(2){background:#f6cf5f}.bar i:nth-child(3){background:#5fae84}
 .bar span{margin-left:10px;flex:1;max-width:280px;font-size:12.5px;color:#7b8299;background:#fff;border-radius:6px;padding:2px 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar .fav{display:inline-block;width:13px;height:13px;margin-right:6px;vertical-align:-2px;border-radius:3px}
 .frame img{width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;object-position:top}
 .phone{position:absolute;width:24%;right:-3%;bottom:-8%;border-radius:22px;border:6px solid #1c2a48;overflow:hidden;box-shadow:0 24px 50px -12px rgba(28,42,72,.45);transform:translateY(var(--py,0px)) rotate(4deg);transition:transform .6s var(--ease);background:#1c2a48}
 .phone img{aspect-ratio:9/19;height:auto;object-fit:cover;object-position:top;width:100%}
@@ -488,7 +489,7 @@ const projects = [
    d:'An autism-friendly tool that explains what a message really means, how it is likely to come across, and how to reply.',
    pts:['Literal meaning, tone and a suggested reply for any message','Built with Gemini and scikit-learn','A FastAPI service in Docker on Render, with Firebase sign-in and Firestore'],
    t:['Python','Gemini','scikit-learn','FastAPI','Firestore'], live:'https://comm-copilot.web.app/', label:'Try it', repo:'comm-copilot', cs:'work/comm-copilot.html', csfr:'work/comm-copilot-fr.html', fr:{"yr": "Décodeur de messages par IA", "d": "Un outil adapté aux personnes autistes qui explique ce qu’un message veut vraiment dire, comment il risque d’être perçu et comment y répondre.", "pts": ["Sens littéral, ton et réponse suggérée pour n’importe quel message", "Conçu avec Gemini et scikit-learn", "Un service FastAPI dans Docker sur Render, avec connexion Firebase et Firestore"], "label": "Essayer"}},
-  {n:'Canada\'s Unfinished Record', yr:'Legal history archive', tint:'#f6e4e8', blob:'#e8b4c0', acc:'#8a2440', img:'img/unfinished-record.webp', phone:'img/unfinished-record-phone.webp', url:'unnotedme.github.io/unfinished-record',
+  {n:'Canada\'s Unfinished Record', yr:'Legal history archive', tint:'#f6e4e8', blob:'#e8b4c0', acc:'#8a2440', img:'img/unfinished-record.webp', phone:'img/unfinished-record-phone.webp', ico:'img/unfinished-record-icon.svg', url:'unnotedme.github.io/unfinished-record',
    d:'A bilingual research archive of Canadian laws on rights, equality and accessibility, from 1867 to today, with every version of each text and where it came from.',
    pts:['4,905 federal Acts, regulations and constitutional texts, in English and French','A Python data pipeline into PostgreSQL, with every version of a law since 2003','A 28,000-page static site that works without JavaScript and aims for WCAG 2.2 AA'],
    t:['Python','PostgreSQL','Docker','Data engineering','JavaScript'], live:'https://unnotedme.github.io/unfinished-record/', label:'Visit the site', cs:'work/unfinished-record.html', csfr:'work/unfinished-record-fr.html', fr:{"yr": "Archive d’histoire juridique", "d": "Une archive de recherche bilingue des lois canadiennes sur les droits, l’égalité et l’accessibilité, de 1867 à aujourd’hui, avec chaque version de chaque texte et sa provenance.", "pts": ["4 905 lois fédérales, règlements et textes constitutionnels, en anglais et en français", "Un pipeline de données en Python vers PostgreSQL, avec chaque version d’une loi depuis 2003", "Un site statique de 28 000 pages qui fonctionne sans JavaScript et vise WCAG 2.2 AA"], "label": "Voir le site"}}
@@ -568,7 +569,7 @@ const renderDynamic = (seen) => {
       </div>
     </div>
     <div class="shot">
-      <div class="frame"><div class="bar"><i></i><i></i><i></i><span>${esc(p.url)}</span></div>
+      <div class="frame"><div class="bar"><i></i><i></i><i></i><span>${p.ico ? `<img class="fav" src="${esc(p.ico)}" alt="" width="13" height="13">` : ''}${esc(p.url)}</span></div>
         <img src="${esc(p.img)}" alt="${esc(u.shot)} ${esc(p.n)}" loading="lazy" decoding="async" width="1100" height="688"></div>
       ${p.phone ? `<div class="phone"><img src="${esc(p.phone)}" alt="${esc(p.n)} ${esc(u.phone)}" loading="lazy" decoding="async" width="420" height="880"></div>` : ''}
     </div>
