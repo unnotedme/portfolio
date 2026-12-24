@@ -9,8 +9,8 @@ My personal portfolio: a single-page site that shows my work as a software devel
 ## What's on the page
 
 - **About:** a short introduction and a few numbers about my experience.
-- **Recent projects:** five projects, each with a screenshot, its stack, and links to the live site and (where the code is public) the code:
-  [CampusCore](https://github.com/unnotedme/campuscore), [DocuCore](https://github.com/unnotedme/docucore), [Pocketwise](https://github.com/unnotedme/pocketwise), [Communication Copilot](https://github.com/unnotedme/comm-copilot) and [Canada's Unfinished Record](https://unnotedme.github.io/unfinished-record/).
+- **Recent projects:** four projects, each with a screenshot, its stack, and links to the live site and (where the code is public) the code:
+  [Canada's Unfinished Record](https://unnotedme.github.io/unfinished-record/), [CampusCore](https://github.com/unnotedme/campuscore), [Pocketwise](https://github.com/unnotedme/pocketwise) and [Communication Copilot](https://github.com/unnotedme/comm-copilot).
 - **Skills:** databases, languages, frameworks, cloud and tooling, data and AI, and IT support.
 - **Experience:** my tech roles at Buchanan Technologies, NSCC, Koii Network, Resulta and Itaú.
 - **Contact:** email, LinkedIn, GitHub and a résumé download (PDF).
@@ -18,7 +18,6 @@ My personal portfolio: a single-page site that shows my work as a software devel
 **Case studies** (each also [in French](https://unnotedme.github.io/portfolio/work/campuscore-fr.html)):
 
 - [CampusCore](https://unnotedme.github.io/portfolio/work/campuscore.html): requirements, database design, business rules, features and testing.
-- [DocuCore](https://unnotedme.github.io/portfolio/work/docucore.html): the routing engine, approval workflow, security and audit trail, and a live demo that runs Python in the browser.
 - [Pocketwise](https://unnotedme.github.io/portfolio/work/pocketwise.html): the available-to-spend calculation, private-by-default households, engineering decisions, testing and what's left before launch.
 - [Communication Copilot](https://unnotedme.github.io/portfolio/work/comm-copilot.html): the predictable breakdown, how Gemini and a small scikit-learn model work together, how the model was measured, privacy and testing.
 - [Canada's Unfinished Record](https://unnotedme.github.io/portfolio/work/unfinished-record.html): the data pipeline, versions over time, coverage beyond federal law, AI with sources, and testing.

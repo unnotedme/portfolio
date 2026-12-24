@@ -376,7 +376,7 @@ footer button{color:#e3e0ff;text-decoration:underline dotted;text-underline-offs
   <section id="work">
     <div class="wrap">
       <div class="head rv">
-        <div><div class="kicker" data-i18n="work.k">Selected work</div><h2 data-i18n="work.h">Recent projects</h2><p class="lead" data-i18n="work.p">Five projects from the past year, each with a live page you can open.</p></div>
+        <div><div class="kicker" data-i18n="work.k">Selected work</div><h2 data-i18n="work.h">Recent projects</h2><p class="lead" data-i18n="work.p">Four projects from the past year, each with a live page you can open.</p></div>
         <a class="btn lite" href="https://github.com/unnotedme?tab=repositories" target="_blank" rel="noopener"><svg class="i"><use href="#i-gh"/></svg><span data-i18n="work.all">All repositories</span></a>
       </div>
       <div id="projects"></div>
@@ -473,14 +473,14 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>'
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const projects = [
+  {n:'Canada\'s Unfinished Record', yr:'Legal history archive', tint:'#f6e4e8', blob:'#e8b4c0', acc:'#8a2440', img:'img/unfinished-record.webp', phone:'img/unfinished-record-phone.webp', ico:'img/unfinished-record-icon.svg', url:'unnotedme.github.io/unfinished-record',
+   d:'A bilingual research archive of Canadian laws on rights, equality and accessibility, from 1867 to today, with every version of each text and where it came from.',
+   pts:['4,905 federal Acts, regulations and constitutional texts, in English and French','A Python data pipeline into PostgreSQL, with every version of a law since 2003','A 28,000-page static site that works without JavaScript and aims for WCAG 2.2 AA'],
+   t:['Python','PostgreSQL','Docker','Data engineering','JavaScript'], live:'https://unnotedme.github.io/unfinished-record/', label:'Visit the site', cs:'work/unfinished-record.html', csfr:'work/unfinished-record-fr.html', fr:{"yr": "Archive d’histoire juridique", "d": "Une archive de recherche bilingue des lois canadiennes sur les droits, l’égalité et l’accessibilité, de 1867 à aujourd’hui, avec chaque version de chaque texte et sa provenance.", "pts": ["4 905 lois fédérales, règlements et textes constitutionnels, en anglais et en français", "Un pipeline de données en Python vers PostgreSQL, avec chaque version d’une loi depuis 2003", "Un site statique de 28 000 pages qui fonctionne sans JavaScript et vise WCAG 2.2 AA"], "label": "Voir le site"}},
   {n:'CampusCore', yr:'Student information system', tint:'#dcefff', blob:'#9fd2ff', acc:'#2f5bd8', img:'img/campuscore.webp', phone:'img/campuscore-phone.webp', url:'unnotedme.github.io/campuscore',
    d:'A student information system inspired by PeopleSoft Campus Solutions, covering everything from registration to transcripts.',
    pts:['Enrollment with waitlists, business rules, holds and degree audits','Real-time chat and updates over WebSockets, PDF transcripts, English and Spanish','An AI assistant built on the Claude API with tool use and streaming'],
    t:['Java 21','Spring Boot','PostgreSQL','React + TypeScript','Docker','Playwright'], live:'https://unnotedme.github.io/campuscore/', label:'Project page', repo:'campuscore', cs:'work/campuscore.html', csfr:'work/campuscore-fr.html', fr:{"yr": "Système d’information étudiant", "d": "Un système d’information étudiant inspiré de PeopleSoft Campus Solutions, de l’inscription jusqu’aux relevés de notes.", "pts": ["Inscription avec listes d’attente, règles d’affaires, blocages et audits de diplôme", "Clavardage et mises à jour en temps réel par WebSockets, relevés en PDF, en anglais et en espagnol", "Un assistant IA bâti sur l’API Claude, avec appels d’outils et diffusion en continu"], "label": "Page du projet"}},
-  {n:'DocuCore', yr:'Document management', tint:'#fde6d8', blob:'#ffc4a3', acc:'#b8532b', img:'img/docucore.webp', url:'unnotedme.github.io/docucore',
-   d:'Document management for student services, inspired by OnBase. Upload a file and DocuCore routes it to the right office.',
-   pts:['Automatic classification and routing to the department that handles each type','Approval workflows with version history, audit trail and role-based access','Accessible to WCAG 2.2 AA, with light and dark themes'],
-   t:['Python','FastAPI','SQLAlchemy','PostgreSQL','React 19'], live:'https://unnotedme.github.io/docucore/', label:'Live demo', repo:'docucore', cs:'work/docucore.html', csfr:'work/docucore-fr.html', fr:{"yr": "Gestion documentaire", "d": "Gestion documentaire pour les services aux étudiants, inspirée d’OnBase. Téléversez un fichier et DocuCore l’achemine au bon bureau.", "pts": ["Classement et acheminement automatiques vers le service qui traite chaque type", "Flux d’approbation avec historique des versions, piste d’audit et accès selon le rôle", "Accessible selon WCAG 2.2 AA, avec thèmes clair et sombre"], "label": "Démo en ligne"}},
   {n:'Pocketwise', yr:'Budgeting app', tint:'#dff2e6', blob:'#a6dcb9', acc:'#2f7d55', img:'img/pocketwise.webp', phone:'img/pocketwise-phone.webp', url:'unnotedme.github.io/pocketwise',
    d:'A calm budgeting app for Canadian individuals and households: how much you have, what is due next, and what you can safely spend.',
    pts:['Accounts, bills, budgets, savings goals and shared households','Web app in Next.js and phone apps in Expo, on one Spring Boot API','Reminders, reports, and Google and Apple sign-in'],
@@ -488,11 +488,7 @@ const projects = [
   {n:'Communication Copilot', yr:'AI message decoder', tint:'#ece5fa', blob:'#cdb9f5', acc:'#6a48c2', img:'img/comm-copilot.webp', url:'comm-copilot.web.app',
    d:'An autism-friendly tool that explains what a message really means, how it is likely to come across, and how to reply.',
    pts:['Literal meaning, tone and a suggested reply for any message','Built with Gemini and scikit-learn','A FastAPI service in Docker on Render, with Firebase sign-in and Firestore'],
-   t:['Python','Gemini','scikit-learn','FastAPI','Firestore'], live:'https://comm-copilot.web.app/', label:'Try it', repo:'comm-copilot', cs:'work/comm-copilot.html', csfr:'work/comm-copilot-fr.html', fr:{"yr": "Décodeur de messages par IA", "d": "Un outil adapté aux personnes autistes qui explique ce qu’un message veut vraiment dire, comment il risque d’être perçu et comment y répondre.", "pts": ["Sens littéral, ton et réponse suggérée pour n’importe quel message", "Conçu avec Gemini et scikit-learn", "Un service FastAPI dans Docker sur Render, avec connexion Firebase et Firestore"], "label": "Essayer"}},
-  {n:'Canada\'s Unfinished Record', yr:'Legal history archive', tint:'#f6e4e8', blob:'#e8b4c0', acc:'#8a2440', img:'img/unfinished-record.webp', phone:'img/unfinished-record-phone.webp', ico:'img/unfinished-record-icon.svg', url:'unnotedme.github.io/unfinished-record',
-   d:'A bilingual research archive of Canadian laws on rights, equality and accessibility, from 1867 to today, with every version of each text and where it came from.',
-   pts:['4,905 federal Acts, regulations and constitutional texts, in English and French','A Python data pipeline into PostgreSQL, with every version of a law since 2003','A 28,000-page static site that works without JavaScript and aims for WCAG 2.2 AA'],
-   t:['Python','PostgreSQL','Docker','Data engineering','JavaScript'], live:'https://unnotedme.github.io/unfinished-record/', label:'Visit the site', cs:'work/unfinished-record.html', csfr:'work/unfinished-record-fr.html', fr:{"yr": "Archive d’histoire juridique", "d": "Une archive de recherche bilingue des lois canadiennes sur les droits, l’égalité et l’accessibilité, de 1867 à aujourd’hui, avec chaque version de chaque texte et sa provenance.", "pts": ["4 905 lois fédérales, règlements et textes constitutionnels, en anglais et en français", "Un pipeline de données en Python vers PostgreSQL, avec chaque version d’une loi depuis 2003", "Un site statique de 28 000 pages qui fonctionne sans JavaScript et vise WCAG 2.2 AA"], "label": "Voir le site"}}
+   t:['Python','Gemini','scikit-learn','FastAPI','Firestore'], live:'https://comm-copilot.web.app/', label:'Try it', repo:'comm-copilot', cs:'work/comm-copilot.html', csfr:'work/comm-copilot-fr.html', fr:{"yr": "Décodeur de messages par IA", "d": "Un outil adapté aux personnes autistes qui explique ce qu’un message veut vraiment dire, comment il risque d’être perçu et comment y répondre.", "pts": ["Sens littéral, ton et réponse suggérée pour n’importe quel message", "Conçu avec Gemini et scikit-learn", "Un service FastAPI dans Docker sur Render, avec connexion Firebase et Firestore"], "label": "Essayer"}}
 ];
 
 const skills = [
@@ -524,7 +520,7 @@ const FR = {
   'about.p1':'J’ai étudié l’administration de bases de données au NSCC et j’ai travaillé comme ingénieur logiciel chez Itaú, développeur chez Resulta et Koii Network, analyste de données en recherche appliquée au NSCC, et maintenant au centre de services de Buchanan Technologies.',
   'about.p2':'J’aime tout le parcours : modéliser les données, construire l’API, façonner l’interface et l’expliquer aux gens qui l’utilisent.',
   'about.s1':'postes en TI depuis 2021','about.s2':'dépôts GitHub publics','about.s3':'applis avec démo en ligne','about.s4':'langues parlées',
-  'work.k':'Projets choisis','work.h':'Projets récents','work.p':'Cinq projets de la dernière année, chacun avec une page en ligne à ouvrir.','work.all':'Tous les dépôts',
+  'work.k':'Projets choisis','work.h':'Projets récents','work.p':'Quatre projets de la dernière année, chacun avec une page en ligne à ouvrir.','work.all':'Tous les dépôts',
   'sk.k':'Boîte à outils','sk.h':'Avec quoi je travaille',
   'exp.k':'Expérience','exp.h':'Où j’ai travaillé','exp.p':'Des systèmes bancaires aux données de recherche jusqu’au soutien technique : cinq postes en TI depuis 2021.',
   'exp.sum':'Au-delà de la tech : service, restauration et éducation',
