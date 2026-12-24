@@ -265,6 +265,7 @@ dialog.lb button{position:absolute;top:-6px;right:-6px;width:44px;height:44px;bo
 .models li span{color:var(--mute);font-size:15px}
 .models li.on{border-color:var(--ocean)}
 @media(max-width:420px){.stat b{font-size:34px}}
+.bar .fav{display:inline-block;width:13px;height:13px;margin-right:6px;vertical-align:-2px;border-radius:3px}
 </style>
 </head>
 <body>
@@ -302,7 +303,7 @@ dialog.lb button{position:absolute;top:-6px;right:-6px;width:44px;height:44px;bo
       <li><b>Status</b><span>Live; federal law collected in full, provinces next</span></li>
     </ul>
     <div class="showcase rv" style="--d:.3s">
-      <div class="frame"><div class="bar"><i></i><i></i><i></i><span>unnotedme.github.io/unfinished-record</span></div>
+      <div class="frame"><div class="bar"><i></i><i></i><i></i><span><img class="fav" src="../img/unfinished-record-icon.svg" alt="" width="13" height="13">unnotedme.github.io/unfinished-record</span></div>
         <img src="../img/ur/home.webp" width="1200" height="750" alt="The home page of Canada's Unfinished Record, with a timeline of enactments from 1867 to today" fetchpriority="high"></div>
       <div class="phone"><img src="../img/ur/phone.webp" width="420" height="880" alt="Canada's Unfinished Record on a phone" loading="lazy"></div>
     </div>
@@ -390,7 +391,7 @@ dialog.lb button{position:absolute;top:-6px;right:-6px;width:44px;height:44px;bo
         </ul>
       </div>
       <figure class="rv" style="margin:0;--d:.1s">
-        <button class="zoom" type="button" data-cap="A law's page: dates, current version and where it came from"><span class="frame" style="display:block"><span class="bar"><i></i><i></i><i></i><span>Accessible Canada Act</span></span><img src="../img/ur/act.webp" width="960" height="1200" alt="The Accessible Canada Act page: categories, citation, dates, current version 3 of 3, and a photo with its source" loading="lazy"></span></button>
+        <button class="zoom" type="button" data-cap="A law's page: dates, current version and where it came from"><span class="frame" style="display:block"><span class="bar"><i></i><i></i><i></i><span><img class="fav" src="../img/unfinished-record-icon.svg" alt="" width="13" height="13">Accessible Canada Act</span></span><img src="../img/ur/act.webp" width="960" height="1200" alt="The Accessible Canada Act page: categories, citation, dates, current version 3 of 3, and a photo with its source" loading="lazy"></span></button>
         <figcaption class="codecap">Each law's page gives its version history at a glance, quotes its own purpose section, and links to the official text.</figcaption>
       </figure>
     </div>
@@ -403,7 +404,7 @@ dialog.lb button{position:absolute;top:-6px;right:-6px;width:44px;height:44px;bo
   <section class="alt" id="site">
     <div class="wrap two" style="align-items:center">
       <figure class="rv" style="margin:0">
-        <button class="zoom" type="button" data-cap="The timeline, with filters that also work without JavaScript"><span class="frame" style="display:block"><span class="bar"><i></i><i></i><i></i><span>Timeline</span></span><img src="../img/ur/timeline.webp" width="1200" height="1000" alt="The timeline page: a bar chart of entries per decade coloured by category, filters, and entries starting with the British North America Act, 1867" loading="lazy"></span></button>
+        <button class="zoom" type="button" data-cap="The timeline, with filters that also work without JavaScript"><span class="frame" style="display:block"><span class="bar"><i></i><i></i><i></i><span><img class="fav" src="../img/unfinished-record-icon.svg" alt="" width="13" height="13">Timeline</span></span><img src="../img/ur/timeline.webp" width="1200" height="1000" alt="The timeline page: a bar chart of entries per decade coloured by category, filters, and entries starting with the British North America Act, 1867" loading="lazy"></span></button>
       </figure>
       <div class="rv" style="--d:.1s">
         <div class="kicker">The website</div>
@@ -436,7 +437,7 @@ dialog.lb button{position:absolute;top:-6px;right:-6px;width:44px;height:44px;bo
         <p class="example" style="margin-top:22px"><b>Respecting the terms:</b> 7,168 federal bills since 1994 are loaded into the database, but the source's terms don't allow republishing them, so the public build leaves them out and fails its checks if any slip in.</p>
       </div>
       <figure class="rv" style="margin:0;--d:.1s">
-        <button class="zoom" type="button" data-cap="Every province and territory has a page, even where little is collected yet"><span class="frame" style="display:block"><span class="bar"><i></i><i></i><i></i><span>Jurisdictions</span></span><img src="../img/ur/jurisdictions.webp" width="850" height="1150" alt="The jurisdictions page: a map of Canada coloured by what is listed in each province and territory, and a table of how each source is used" loading="lazy"></span></button>
+        <button class="zoom" type="button" data-cap="Every province and territory has a page, even where little is collected yet"><span class="frame" style="display:block"><span class="bar"><i></i><i></i><i></i><span><img class="fav" src="../img/unfinished-record-icon.svg" alt="" width="13" height="13">Jurisdictions</span></span><img src="../img/ur/jurisdictions.webp" width="850" height="1150" alt="The jurisdictions page: a map of Canada coloured by what is listed in each province and territory, and a table of how each source is used" loading="lazy"></span></button>
       </figure>
     </div>
   </section>
@@ -456,7 +457,7 @@ dialog.lb button{position:absolute;top:-6px;right:-6px;width:44px;height:44px;bo
         </ul>
       </div>
       <figure class="rv" style="margin:0;--d:.1s">
-        <button class="zoom" type="button" data-cap="Four questions, and no single score"><span class="frame" style="display:block"><span class="bar"><i></i><i></i><i></i><span>Progress and gaps</span></span><img src="../img/ur/implementation.webp" width="900" height="1020" alt="The implementation and enforcement page: four questions kept apart (recognition, legal obligations, implementation, documented outcomes) and a worked example of the Accessible Canada Act with section links" loading="lazy"></span></button>
+        <button class="zoom" type="button" data-cap="Four questions, and no single score"><span class="frame" style="display:block"><span class="bar"><i></i><i></i><i></i><span><img class="fav" src="../img/unfinished-record-icon.svg" alt="" width="13" height="13">Progress and gaps</span></span><img src="../img/ur/implementation.webp" width="900" height="1020" alt="The implementation and enforcement page: four questions kept apart (recognition, legal obligations, implementation, documented outcomes) and a worked example of the Accessible Canada Act with section links" loading="lazy"></span></button>
         <figcaption class="codecap">“Progress and gaps” keeps four questions apart, from recognition to documented outcomes, and every point links to the section it comes from. There is deliberately no overall score.</figcaption>
       </figure>
     </div>
@@ -552,7 +553,7 @@ $('#lang').addEventListener('click', e => { try { localStorage.setItem('ts-lang'
 /* screenshot lightbox */
 const lb = $('#lb'), lbImg = $('#lbImg'), lbCap = $('#lbCap');
 document.querySelectorAll('button.zoom').forEach(b => b.addEventListener('click', () => {
-  const img = b.querySelector('img');
+  const img = b.querySelector('img:not(.fav)');
   lbImg.src = img.src; lbImg.alt = img.alt; lbCap.textContent = b.dataset.cap || '';
   lb.showModal();
 }));
